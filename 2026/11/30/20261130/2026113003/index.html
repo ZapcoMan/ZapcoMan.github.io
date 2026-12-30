@@ -18,7 +18,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="http://example.com/2026/11/30/images/20261130/2026113003-cover.png">
 <meta property="article:published_time" content="2026-11-30T04:00:00.000Z">
-<meta property="article:modified_time" content="2026-11-30T10:18:13.309Z">
+<meta property="article:modified_time" content="2026-11-30T10:49:26.386Z">
 <meta property="article:author" content="ZapcoMan">
 <meta property="article:tag" content="Brotli">
 <meta property="article:tag" content="Fragnesia">
@@ -34,7 +34,7 @@
 
 <link rel="icon" href="https://avatars.githubusercontent.com/u/66863012?s=400&amp;u=12653af0def352c0458bfcf15b96cfa21fcaf518&amp;v=4">
 
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"你的进程里住着别人的代码：Fragnesia、Node2Shell 与「组件到宿主」RCE 的通用套路——信任边界为什么总是画在库里","name":"你的进程里住着别人的代码：Fragnesia、Node2Shell 与「组件到宿主」RCE 的通用套路——信任边界为什么总是画在库里 | ZapcoMan's world","description":"2026 年 10 月底到 11 月，两个名字在漏洞圈刷了屏：Fragnesia（CVE-2026-46300，Linux 内核 ESP-in-TCP 写 page-cache，直接写穿到 root，已在野利用）和 Node2Shell（CVE-2026-111497，Node.js 内嵌的 Brotli 解码器越界写，已在野利用）。再往前数几个月，还有 P...","url":"http://example.com/2026/11/30/20261130/2026113003/","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"ZapcoMan's world","url":"http://example.com/"},"image":["http://example.com/images/20261130/2026113003-cover.png"],"mainEntityOfPage":"http://example.com/2026/11/30/20261130/2026113003/","datePublished":"2026-11-30T04:00:00.000Z","dateModified":"2026-11-30T10:18:13.309Z","author":{"@type":"Person","name":"ZapcoMan"},"publisher":{"@type":"Organization","name":"ZapcoMan's world"},"keywords":"供应链, Fragnesia, Node2Shell, Brotli, Linux内核, 内存安全, 攻击面管理, 沙箱"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"你的进程里住着别人的代码：Fragnesia、Node2Shell 与「组件到宿主」RCE 的通用套路——信任边界为什么总是画在库里","name":"你的进程里住着别人的代码：Fragnesia、Node2Shell 与「组件到宿主」RCE 的通用套路——信任边界为什么总是画在库里 | ZapcoMan's world","description":"2026 年 10 月底到 11 月，两个名字在漏洞圈刷了屏：Fragnesia（CVE-2026-46300，Linux 内核 ESP-in-TCP 写 page-cache，直接写穿到 root，已在野利用）和 Node2Shell（CVE-2026-111497，Node.js 内嵌的 Brotli 解码器越界写，已在野利用）。再往前数几个月，还有 P...","url":"http://example.com/2026/11/30/20261130/2026113003/","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"ZapcoMan's world","url":"http://example.com/"},"image":["http://example.com/images/20261130/2026113003-cover.png"],"mainEntityOfPage":"http://example.com/2026/11/30/20261130/2026113003/","datePublished":"2026-11-30T04:00:00.000Z","dateModified":"2026-11-30T10:49:26.386Z","author":{"@type":"Person","name":"ZapcoMan"},"publisher":{"@type":"Organization","name":"ZapcoMan's world"},"keywords":"供应链, Fragnesia, Node2Shell, Brotli, Linux内核, 内存安全, 攻击面管理, 沙箱"}</script>
 
 <script>
   (function () {
@@ -353,21 +353,21 @@
         
           
             <a class="site-info__item" href="/archives/">
-              <strong>192</strong>
+              <strong>195</strong>
               <span>文章</span>
             </a>
           
         
           
             <a class="site-info__item" href="/categories/">
-              <strong>60</strong>
+              <strong>61</strong>
               <span>分类</span>
             </a>
           
         
           
             <a class="site-info__item" href="/tags/">
-              <strong>643</strong>
+              <strong>664</strong>
               <span>标签</span>
             </a>
           
@@ -442,6 +442,27 @@
     <ul class="recent-list">
       
         <li>
+          <a class="recent-item" href="/2026/12/30/20261230/2026123003/">
+            <strong>我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe</strong>
+            <em>2026-12-30</em>
+          </a>
+        </li>
+      
+        <li>
+          <a class="recent-item" href="/2026/12/30/20261230/2026123002/">
+            <strong>我没登录，只开了条匿名 svcctl 管道：Samba 的 8 KiB 堆泄露，读出了域控机器密码</strong>
+            <em>2026-12-30</em>
+          </a>
+        </li>
+      
+        <li>
+          <a class="recent-item" href="/2026/12/30/20261230/2026123001/">
+            <strong>内核把 /bin/su 的只读页递给了我：Dirty Wrap 绕一圈 kTLS 环，八年老洞换一个 root</strong>
+            <em>2026-12-30</em>
+          </a>
+        </li>
+      
+        <li>
           <a class="recent-item" href="/2026/11/30/20261130/2026113002/">
             <strong>开个 Guest 分享图表，监控平台自己变成了被监控的对象：Cacti 未授权 RCE 拆解——从 LIMIT 注入到 poller_item 污染</strong>
             <em>2026-11-30</em>
@@ -452,27 +473,6 @@
           <a class="recent-item" href="/2026/11/30/20261130/2026113001/">
             <strong>没有一个单独算严重，串起来就是管理员会话：GeoServer 五连漏洞链拆解——从 WFS 报错泄露一路打到 JDBC 反序列化</strong>
             <em>2026-11-30</em>
-          </a>
-        </li>
-      
-        <li>
-          <a class="recent-item" href="/2026/11/16/20261116/2026111601/">
-            <strong>社会工程学笔记（一）</strong>
-            <em>2026-11-16</em>
-          </a>
-        </li>
-      
-        <li>
-          <a class="recent-item" href="/2026/11/10/20261110/2026111007/">
-            <strong>翻日志不叫威胁狩猎：假设驱动、数据模型，以及「什么都没猎到」为什么也算结果</strong>
-            <em>2026-11-10</em>
-          </a>
-        </li>
-      
-        <li>
-          <a class="recent-item" href="/2026/11/10/20261110/2026111006/">
-            <strong>演练打完就散会，等于没打：ROE、注入场景与紫队闭环里那十二个真正该量的数</strong>
-            <em>2026-11-10</em>
           </a>
         </li>
       
@@ -952,13 +952,13 @@
 
   <nav class="article-actions">
     
-      <span class="article-action article-action--prev is-disabled" aria-disabled="true">
+      <a class="article-action article-action--prev" href="/2026/12/30/20261230/2026123001/">
         
 <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-arrow-left"></use></svg>
 
         <span class="action-label">上一篇</span>
-        <span class="action-title">没有更早的文章了</span>
-      </span>
+        <span class="action-title">内核把 /bin/su 的只读页递给了我：Dirty Wrap 绕一圈 kTLS 环，八年老洞换一个 root</span>
+      </a>
     
     
       <a class="article-action article-action--next" href="/2026/11/30/20261130/2026113002/">
@@ -994,10 +994,26 @@
     </header>
     <div class="related-paper__grid">
       
-        <a class="related-card" href="/2026/09/18/20260918/2026091803/">
+        <a class="related-card" href="/2026/12/30/20261230/2026123001/">
           <span class="related-card__thumb">
             
 <div class="paper-thumb paper-thumb-0 paper-thumb--cover">
+  
+    <img class="paper-thumb__img" src="/../../images/20261230/2026123001-cover.png" alt="内核把 /bin/su 的只读页递给了我：Dirty Wrap 绕一圈 kTLS 环，八年老洞换一个 root" loading="lazy" referrerpolicy="no-referrer">
+  
+</div>
+
+          </span>
+          <span class="related-card__body">
+            <strong class="related-card__title">内核把 /bin/su 的只读页递给了我：Dirty Wrap 绕一圈 kTLS 环，八年老洞换一个 root</strong>
+            <em class="related-card__date">2026-12-30</em>
+          </span>
+        </a>
+      
+        <a class="related-card" href="/2026/09/18/20260918/2026091803/">
+          <span class="related-card__thumb">
+            
+<div class="paper-thumb paper-thumb-1 paper-thumb--cover">
   
     <img class="paper-thumb__img" src="/../../images/20260918/2026091803-anthropic-report-cover.png" alt="10 台云主机 + 一个大模型 = 180 万款 App 的密钥被扒光：Anthropic 154 页报告里的 AI 攻击流水线" loading="lazy" referrerpolicy="no-referrer">
   
@@ -1010,51 +1026,35 @@
           </span>
         </a>
       
-        <a class="related-card" href="/2026/11/30/20261130/2026113002/">
-          <span class="related-card__thumb">
-            
-<div class="paper-thumb paper-thumb-1 paper-thumb--cover">
-  
-    <img class="paper-thumb__img" src="/../../images/20261130/2026113002-cover.png" alt="开个 Guest 分享图表，监控平台自己变成了被监控的对象：Cacti 未授权 RCE 拆解——从 LIMIT 注入到 poller_item 污染" loading="lazy" referrerpolicy="no-referrer">
-  
-</div>
-
-          </span>
-          <span class="related-card__body">
-            <strong class="related-card__title">开个 Guest 分享图表，监控平台自己变成了被监控的对象：Cacti 未授权 RCE 拆解——从 LIMIT 注入到 poller_item 污染</strong>
-            <em class="related-card__date">2026-11-30</em>
-          </span>
-        </a>
-      
-        <a class="related-card" href="/2026/11/30/20261130/2026113001/">
+        <a class="related-card" href="/2026/12/30/20261230/2026123003/">
           <span class="related-card__thumb">
             
 <div class="paper-thumb paper-thumb-2 paper-thumb--cover">
   
-    <img class="paper-thumb__img" src="/../../images/20261130/2026113001-cover.png" alt="没有一个单独算严重，串起来就是管理员会话：GeoServer 五连漏洞链拆解——从 WFS 报错泄露一路打到 JDBC 反序列化" loading="lazy" referrerpolicy="no-referrer">
+    <img class="paper-thumb__img" src="/../../images/20261230/2026123003-cover.png" alt="我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe" loading="lazy" referrerpolicy="no-referrer">
   
 </div>
 
           </span>
           <span class="related-card__body">
-            <strong class="related-card__title">没有一个单独算严重，串起来就是管理员会话：GeoServer 五连漏洞链拆解——从 WFS 报错泄露一路打到 JDBC 反序列化</strong>
-            <em class="related-card__date">2026-11-30</em>
+            <strong class="related-card__title">我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe</strong>
+            <em class="related-card__date">2026-12-30</em>
           </span>
         </a>
       
-        <a class="related-card" href="/2026/11/16/20261116/2026111601/">
+        <a class="related-card" href="/2026/12/30/20261230/2026123002/">
           <span class="related-card__thumb">
             
 <div class="paper-thumb paper-thumb-0 paper-thumb--cover">
   
-    <img class="paper-thumb__img" src="/../../images/20261116/2026111601-cover.png" alt="社会工程学笔记（一）" loading="lazy" referrerpolicy="no-referrer">
+    <img class="paper-thumb__img" src="/../../images/20261230/2026123002-cover.png" alt="我没登录，只开了条匿名 svcctl 管道：Samba 的 8 KiB 堆泄露，读出了域控机器密码" loading="lazy" referrerpolicy="no-referrer">
   
 </div>
 
           </span>
           <span class="related-card__body">
-            <strong class="related-card__title">社会工程学笔记（一）</strong>
-            <em class="related-card__date">2026-11-16</em>
+            <strong class="related-card__title">我没登录，只开了条匿名 svcctl 管道：Samba 的 8 KiB 堆泄露，读出了域控机器密码</strong>
+            <em class="related-card__date">2026-12-30</em>
           </span>
         </a>
       

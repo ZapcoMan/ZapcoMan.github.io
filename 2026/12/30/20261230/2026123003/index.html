@@ -1,0 +1,1450 @@
+<!doctype html>
+
+<html lang="zh-CN" data-fancybox-enabled="1">
+<head>
+  
+
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f3e9">
+
+<title>我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe | ZapcoMan&#39;s world</title>
+<meta name="description" content="2026 年 12 月 8 日，微软在月度补丁日修了一个 .NET Framework 的漏洞，编号 CVE-2026-142748，代号 NemesIIS，CVSS 9.8。它不碰内存：没有栈溢出，没有 UAF，没有堆喷射。它做的事只有一件——把 HTTP 请求里的路径写进一段生成出来的 VB.NET 源码，而这段源码会被 IIS 亲手交给 vbc.exe...">
+<meta property="og:type" content="article">
+<meta property="og:title" content="我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe | ZapcoMan&#39;s world">
+<meta property="og:url" content="http://example.com/2026/12/30/20261230/2026123003/">
+<meta property="og:site_name" content="ZapcoMan&#39;s world">
+<meta property="og:description" content="2026 年 12 月 8 日，微软在月度补丁日修了一个 .NET Framework 的漏洞，编号 CVE-2026-142748，代号 NemesIIS，CVSS 9.8。它不碰内存：没有栈溢出，没有 UAF，没有堆喷射。它做的事只有一件——把 HTTP 请求里的路径写进一段生成出来的 VB.NET 源码，而这段源码会被 IIS 亲手交给 vbc.exe...">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://example.com/2026/12/30/images/20261230/2026123003-cover.png">
+<meta property="article:published_time" content="2026-12-30T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-30T13:13:41.101Z">
+<meta property="article:author" content="ZapcoMan">
+<meta property="article:tag" content="ASP.NET">
+<meta property="article:tag" content="CVE-2026-142748">
+<meta property="article:tag" content="IIS">
+<meta property="article:tag" content="NemesIIS">
+<meta property="article:tag" content="machineKey">
+<meta property="article:tag" content="vbc.exe">
+<meta property="article:tag" content="代码注入">
+<meta property="article:tag" content="威胁狩猎">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/2026/12/30/images/20261230/2026123003-cover.png">
+<link rel="canonical" href="http://example.com/2026/12/30/20261230/2026123003/">
+
+<link rel="icon" href="https://avatars.githubusercontent.com/u/66863012?s=400&amp;u=12653af0def352c0458bfcf15b96cfa21fcaf518&amp;v=4">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe","name":"我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe | ZapcoMan's world","description":"2026 年 12 月 8 日，微软在月度补丁日修了一个 .NET Framework 的漏洞，编号 CVE-2026-142748，代号 NemesIIS，CVSS 9.8。它不碰内存：没有栈溢出，没有 UAF，没有堆喷射。它做的事只有一件——把 HTTP 请求里的路径写进一段生成出来的 VB.NET 源码，而这段源码会被 IIS 亲手交给 vbc.exe...","url":"http://example.com/2026/12/30/20261230/2026123003/","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"ZapcoMan's world","url":"http://example.com/"},"image":["http://example.com/images/20261230/2026123003-cover.png"],"mainEntityOfPage":"http://example.com/2026/12/30/20261230/2026123003/","datePublished":"2026-12-30T04:00:00.000Z","dateModified":"2026-12-30T13:13:41.101Z","author":{"@type":"Person","name":"ZapcoMan"},"publisher":{"@type":"Organization","name":"ZapcoMan's world"},"keywords":"威胁狩猎, NemesIIS, CVE-2026-142748, ASP.NET, IIS, 代码注入, vbc.exe, machineKey"}</script>
+
+<script>
+  (function () {
+    var accents = { orange: 1, purple: 1, sakura: 1, blue: 1, pink: 1, green: 1, black: 1 };
+    var match = document.cookie.match(/(?:^|;\s*)flatpaper-accent=([^;]+)/);
+    var accent = 'black';
+    if (match) {
+      try { accent = decodeURIComponent(match[1]); } catch (e) {}
+    }
+    if (!accents[accent]) accent = 'black';
+    document.documentElement.setAttribute('data-accent', accent);
+    try {
+      if (localStorage.getItem('flatpaper-mode') === 'dark') {
+        document.documentElement.classList.add('dark-mode');
+      }
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="stylesheet" href="/css/style.css">
+
+
+
+
+
+
+  
+
+  
+
+  
+<script defer src="https://cdn.jsdelivr.net/npm/twikoo@1.7.9/dist/twikoo.all.min.js"></script>
+
+
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js"></script>
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="ZapcoMan's world" type="application/atom+xml">
+</head>
+
+<body
+  class="is-post tag-style-tape bg-style-default"
+  data-default-accent="black"
+  data-code-theme="dark"
+  data-note-style="sticky"
+  data-note-icons="on"
+  data-button-style="circle"
+  data-strong-accent="on"
+>
+  
+    <div class="page-grain"></div>
+  
+  <svg width="0" height="0" style="position:absolute;z-index:-1;" aria-hidden="true">
+    <defs>
+      <filter id="paper-edge" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.04" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+  <svg class="flatpaper-icon-sprite" xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true" focusable="false"><defs><symbol id="flatpaper-icon-lucide-layout-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol><symbol id="flatpaper-icon-lucide-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="flatpaper-icon-lucide-archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="flatpaper-icon-lucide-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol><symbol id="flatpaper-icon-lucide-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="flatpaper-icon-lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol><symbol id="flatpaper-icon-lucide-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="flatpaper-icon-lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol><symbol id="flatpaper-icon-lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol><symbol id="flatpaper-icon-lucide-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></symbol><symbol id="flatpaper-icon-fa-brands-github" viewBox="0 0 496 512"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></symbol><symbol id="flatpaper-icon-fa-brands-twitter" viewBox="0 0 512 512"><path d="M459.37 151.716c.325 4.548.325 9.097.325 13.645 0 138.72-105.583 298.558-298.558 298.558-59.452 0-114.68-17.219-161.137-47.106 8.447.974 16.568 1.299 25.34 1.299 49.055 0 94.213-16.568 130.274-44.832-46.132-.975-84.792-31.188-98.112-72.772 6.498.974 12.995 1.624 19.818 1.624 9.421 0 18.843-1.3 27.614-3.573-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319-28.264-18.843-46.781-51.005-46.781-87.391 0-19.492 5.197-37.36 14.294-52.954 51.655 63.675 129.3 105.258 216.365 109.807-1.624-7.797-2.599-15.918-2.599-24.04 0-57.828 46.782-104.934 104.934-104.934 30.213 0 57.502 12.67 76.67 33.137 23.715-4.548 46.456-13.32 66.599-25.34-7.798 24.366-24.366 44.833-46.132 57.827 21.117-2.273 41.584-8.122 60.426-16.243-14.292 20.791-32.161 39.308-52.628 54.253z"/></symbol><symbol id="flatpaper-icon-lucide-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></symbol><symbol id="flatpaper-icon-lucide-rss" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol><symbol id="flatpaper-icon-lucide-atom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/></symbol><symbol id="flatpaper-icon-lucide-heart" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></symbol><symbol id="flatpaper-icon-lucide-message-circle" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></symbol><symbol id="flatpaper-icon-lucide-message-square" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></symbol><symbol id="flatpaper-icon-lucide-share-2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol><symbol id="flatpaper-icon-lucide-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol><symbol id="flatpaper-icon-lucide-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="flatpaper-icon-lucide-shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></symbol><symbol id="flatpaper-icon-lucide-flame" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></symbol><symbol id="flatpaper-icon-lucide-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="flatpaper-icon-lucide-table-of-contents" viewBox="0 0 24 24"><path d="M16 5H3"/><path d="M16 12H3"/><path d="M16 19H3"/><path d="M21 5h.01"/><path d="M21 12h.01"/><path d="M21 19h.01"/></symbol><symbol id="flatpaper-icon-lucide-list-tree" viewBox="0 0 24 24"><path d="M8 5h13"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="M3 10a2 2 0 0 0 2 2h3"/><path d="M3 5v12a2 2 0 0 0 2 2h3"/></symbol><symbol id="flatpaper-icon-lucide-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="flatpaper-icon-lucide-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol><symbol id="flatpaper-icon-lucide-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="flatpaper-icon-lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol><symbol id="flatpaper-icon-lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol><symbol id="flatpaper-icon-lucide-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol><symbol id="flatpaper-icon-lucide-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="flatpaper-icon-lucide-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="flatpaper-icon-lucide-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="flatpaper-icon-lucide-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol><symbol id="flatpaper-icon-lucide-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol><symbol id="flatpaper-icon-lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></symbol><symbol id="flatpaper-icon-lucide-panel-left" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></symbol><symbol id="flatpaper-icon-lucide-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol><symbol id="flatpaper-icon-lucide-aperture" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m14.31 8 5.74 9.94"/><path d="M9.69 8h11.48"/><path d="m7.38 12 5.74-9.94"/><path d="M9.69 16 3.95 6.06"/><path d="M14.31 16H2.83"/><path d="m16.62 12-5.74 9.94"/></symbol><symbol id="flatpaper-icon-lucide-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol><symbol id="flatpaper-icon-lucide-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></symbol><symbol id="flatpaper-icon-lucide-radio" viewBox="0 0 24 24"><path d="M16.247 7.761a6 6 0 0 1 0 8.478"/><path d="M19.075 4.933a10 10 0 0 1 0 14.134"/><path d="M4.925 19.067a10 10 0 0 1 0-14.134"/><path d="M7.753 16.239a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="flatpaper-icon-lucide-hash" viewBox="0 0 24 24"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></symbol><symbol id="flatpaper-icon-lucide-gift" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/></symbol><symbol id="flatpaper-icon-fa-brands-alipay" viewBox="0 0 448 512"><path d="M377.74 32H70.26C31.41 32 0 63.41 0 102.26v307.48C0 448.59 31.41 480 70.26 480h307.48c38.52 0 69.76-31.08 70.26-69.6-45.96-25.62-110.59-60.34-171.6-88.44-32.07 43.97-84.14 81-148.62 81-70.59 0-93.73-45.3-97.04-76.37-3.97-39.01 14.88-81.5 99.52-81.5 35.38 0 79.35 10.25 127.13 24.96 16.53-30.09 26.45-60.34 26.45-60.34h-178.2v-16.7h92.08v-31.24H88.28v-19.01h109.44V92.34h50.92v50.42h109.44v19.01H248.63v31.24h88.77s-15.21 46.62-38.35 90.92c48.93 16.7 100.01 36.04 148.62 52.74V102.26C447.83 63.57 416.43 32 377.74 32zM47.28 322.95c.99 20.17 10.25 53.73 69.93 53.73 52.07 0 92.58-39.68 117.87-72.9-44.63-18.68-84.48-31.41-109.44-31.41-67.45 0-79.35 33.06-78.36 50.58z"/></symbol><symbol id="flatpaper-icon-fa-brands-paypal" viewBox="0 0 384 512"><path d="M111.4 295.9c-3.5 19.2-17.4 108.7-21.5 134-.3 1.8-1 2.5-3 2.5H12.3c-7.6 0-13.1-6.6-12.1-13.9L58.8 46.6c1.5-9.6 10.1-16.9 20-16.9 152.3 0 165.1-3.7 204 11.4 60.1 23.3 65.6 79.5 44 140.3-21.5 62.6-72.5 89.5-140.1 90.3-43.4.7-69.5-7-75.3 24.2zM357.1 152c-1.8-1.3-2.5-1.8-3 1.3-2 11.4-5.1 22.5-8.8 33.6-39.9 113.8-150.5 103.9-204.5 103.9-6.1 0-10.1 3.3-10.9 9.4-22.6 140.4-27.1 169.7-27.1 169.7-1 7.1 3.5 12.9 10.6 12.9h63.5c8.6 0 15.7-6.3 17.4-14.9.7-5.4-1.1 6.1 14.4-91.3 4.6-22 14.3-19.7 29.3-19.7 71 0 126.4-28.8 142.9-112.3 6.5-34.8 4.6-71.4-23.8-92.6z"/></symbol><symbol id="flatpaper-icon-fa-brands-x-twitter" viewBox="0 0 512 512"><path d="M389.2 48h70.6L305.6 224.2 487 464H345L233.7 318.6 106.5 464H35.8L200.7 275.5 26.8 48H172.4L272.9 180.9 389.2 48zM364.4 421.8h39.1L151.1 88h-42L364.4 421.8z"/></symbol><symbol id="flatpaper-icon-fa-brands-steam" viewBox="0 0 496 512"><path d="M496 256c0 137-111.2 248-248.4 248-113.8 0-209.6-76.3-239-180.4l95.2 39.3c6.4 32.1 34.9 56.4 68.9 56.4 39.2 0 71.9-32.4 70.2-73.5l84.5-60.2c52.1 1.3 95.8-40.9 95.8-93.5 0-51.6-42-93.5-93.7-93.5s-93.7 42-93.7 93.5v1.2L176.6 279c-15.5-.9-30.7 3.4-43.5 12.1L0 236.1C10.2 108.4 117.1 8 247.6 8 384.8 8 496 119 496 256zM155.7 384.3l-30.5-12.6a52.79 52.79 0 0 0 27.2 25.8c26.9 11.2 57.8-1.6 69-28.4 5.4-13 5.5-27.3.1-40.3-5.4-13-15.5-23.2-28.5-28.6-12.9-5.4-26.7-5.2-38.9-.6l31.5 13c19.8 8.2 29.2 30.9 20.9 50.7-8.3 19.9-31 29.2-50.8 21zm173.8-129.9c-34.4 0-62.4-28-62.4-62.3s28-62.3 62.4-62.3 62.4 28 62.4 62.3-27.9 62.3-62.4 62.3zm.1-15.6c25.9 0 46.9-21 46.9-46.8 0-25.9-21-46.8-46.9-46.8s-46.9 21-46.9 46.8c.1 25.8 21.1 46.8 46.9 46.8z"/></symbol><symbol id="flatpaper-icon-fa-brands-bilibili" viewBox="0 0 512 512"><path d="M488.6 104.1C505.3 122.2 513 143.8 511.9 169.8V372.2C511.5 398.6 502.7 420.3 485.4 437.3C468.2 454.3 446.3 463.2 419.9 464H92.02C65.57 463.2 43.81 454.2 26.74 436.8C9.682 419.4 .7667 396.5 0 368.2V169.8C.7667 143.8 9.682 122.2 26.74 104.1C43.81 87.75 65.57 78.77 92.02 78H121.4L96.05 52.19C90.3 46.46 87.42 39.19 87.42 30.4C87.42 21.6 90.3 14.34 96.05 8.603C101.8 2.868 109.1 0 117.9 0C126.7 0 134 2.868 139.8 8.603L213.1 78H301.1L375.6 8.603C381.7 2.868 389.2 0 398 0C406.8 0 414.1 2.868 419.9 8.603C425.6 14.34 428.5 21.6 428.5 30.4C428.5 39.19 425.6 46.46 419.9 52.19L394.6 78L423.9 78C450.3 78.77 471.9 87.75 488.6 104.1H488.6zM449.8 173.8C449.4 164.2 446.1 156.4 439.1 150.3C433.9 144.2 425.1 140.9 416.4 140.5H96.05C86.46 140.9 78.6 144.2 72.47 150.3C66.33 156.4 63.07 164.2 62.69 173.8V368.2C62.69 377.4 65.95 385.2 72.47 391.7C78.99 398.2 86.85 401.5 96.05 401.5H416.4C425.6 401.5 433.4 398.2 439.7 391.7C446 385.2 449.4 377.4 449.8 368.2L449.8 173.8zM185.5 216.5C191.8 222.8 195.2 230.6 195.6 239.7V273C195.2 282.2 191.9 289.9 185.8 296.2C179.6 302.5 171.8 305.7 162.2 305.7C152.6 305.7 144.7 302.5 138.6 296.2C132.5 289.9 129.2 282.2 128.8 273V239.7C129.2 230.6 132.6 222.8 138.9 216.5C145.2 210.2 152.1 206.9 162.2 206.5C171.4 206.9 179.2 210.2 185.5 216.5H185.5zM377 216.5C383.3 222.8 386.7 230.6 387.1 239.7V273C386.7 282.2 383.4 289.9 377.3 296.2C371.2 302.5 363.3 305.7 353.7 305.7C344.1 305.7 336.3 302.5 330.1 296.2C323.1 289.9 320.7 282.2 320.4 273V239.7C320.7 230.6 324.1 222.8 330.4 216.5C336.7 210.2 344.5 206.9 353.7 206.5C362.9 206.9 370.7 210.2 377 216.5H377z"/></symbol><symbol id="flatpaper-icon-fa-brands-youtube" viewBox="0 0 576 512"><path d="M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z"/></symbol><symbol id="flatpaper-icon-fa-brands-facebook" viewBox="0 0 512 512"><path d="M512 256C512 114.6 397.4 0 256 0S0 114.6 0 256C0 376 82.7 476.8 194.2 504.5V334.2H141.4V256h52.8V222.3c0-87.1 39.4-127.5 125-127.5c16.2 0 44.2 3.2 55.7 6.4V172c-6-.6-16.5-1-29.6-1c-42 0-58.2 15.9-58.2 57.2V256h83.6l-14.4 78.2H287V510.1C413.8 494.8 512 386.9 512 256h0z"/></symbol><symbol id="flatpaper-icon-fa-brands-instagram" viewBox="0 0 448 512"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></symbol><symbol id="flatpaper-icon-fa-brands-telegram" viewBox="0 0 496 512"><path d="M248,8C111.033,8,0,119.033,0,256S111.033,504,248,504,496,392.967,496,256,384.967,8,248,8ZM362.952,176.66c-3.732,39.215-19.881,134.378-28.1,178.3-3.476,18.584-10.322,24.816-16.948,25.425-14.4,1.326-25.338-9.517-39.287-18.661-21.827-14.308-34.158-23.215-55.346-37.177-24.485-16.135-8.612-25,5.342-39.5,3.652-3.793,67.107-61.51,68.335-66.746.153-.655.3-3.1-1.154-4.384s-3.59-.849-5.135-.5q-3.283.746-104.608,69.142-14.845,10.194-26.894,9.934c-8.855-.191-25.888-5.006-38.551-9.123-15.531-5.048-27.875-7.717-26.8-16.291q.84-6.7,18.45-13.7,108.446-47.248,144.628-62.3c68.872-28.647,83.183-33.623,92.511-33.789,2.052-.034,6.639.474,9.61,2.885a10.452,10.452,0,0,1,3.53,6.716A43.765,43.765,0,0,1,362.952,176.66Z"/></symbol><symbol id="flatpaper-icon-fa-brands-weibo" viewBox="0 0 512 512"><path d="M407 177.6c7.6-24-13.4-46.8-37.4-41.7-22 4.8-28.8-28.1-7.1-32.8 50.1-10.9 92.3 37.1 76.5 84.8-6.8 21.2-38.8 10.8-32-10.3zM214.8 446.7C108.5 446.7 0 395.3 0 310.4c0-44.3 28-95.4 76.3-143.7C176 67 279.5 65.8 249.9 161c-4 13.1 12.3 5.7 12.3 6 79.5-33.6 140.5-16.8 114 51.4-3.7 9.4 1.1 10.9 8.3 13.1 135.7 42.3 34.8 215.2-169.7 215.2zm143.7-146.3c-5.4-55.7-78.5-94-163.4-85.7-84.8 8.6-148.8 60.3-143.4 116s78.5 94 163.4 85.7c84.8-8.6 148.8-60.3 143.4-116zM347.9 35.1c-25.9 5.6-16.8 43.7 8.3 38.3 72.3-15.2 134.8 52.8 111.7 124-7.4 24.2 29.1 37 37.4 12 31.9-99.8-55.1-195.9-157.4-174.3zm-78.5 311c-17.1 38.8-66.8 60-109.1 46.3-40.8-13.1-58-53.4-40.3-89.7 17.7-35.4 63.1-55.4 103.4-45.1 42 10.8 63.1 50.2 46 88.5zm-86.3-30c-12.9-5.4-30 .3-38 12.9-8.3 12.9-4.3 28 8.6 34 13.1 6 30.8.3 39.1-12.9 8-13.1 3.7-28.3-9.7-34zm32.6-13.4c-5.1-1.7-11.4.6-14.3 5.4-2.9 5.1-1.4 10.6 3.7 12.9 5.1 2 11.7-.3 14.6-5.4 2.8-5.2 1.1-10.9-4-12.9z"/></symbol></defs></svg>
+  
+  <header class="site-header">
+  
+  <button class="icon-button js-sidebar-toggle sidebar-toggle" type="button" aria-label="打开侧边栏" aria-controls="paper-sidebar-drawer" aria-expanded="false">
+    
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-menu"></use></svg>
+
+  </button>
+
+  <div class="brand">
+    <div class="brand-mark-wrapper">
+      
+        <a class="brand-mark" href="/" aria-label="FlatPaper 首页">
+          
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layout-grid flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-layout-grid"></use></svg>
+
+        </a>
+      
+    </div>
+    <a class="brand-text" href="/">ZapcoMan&#39;s world</a>
+  </div>
+
+  <nav class="site-nav" aria-label="主导航">
+    
+      
+        <a class="site-nav-link " href="/">
+          
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-house flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-house"></use></svg>
+
+          <span>首页</span>
+        </a>
+      
+    
+      
+        <div class="site-nav-item has-children">
+          <button class="site-nav-link site-nav-parent" type="button" aria-haspopup="true" aria-expanded="false">
+            
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-folder"></use></svg>
+
+            <span>文章</span>
+          </button>
+          <div class="site-nav-menu" role="menu">
+            
+              <a role="menuitem" class="" href="/categories/">
+                
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-folder"></use></svg>
+
+                <span>分类</span>
+              </a>
+            
+              <a role="menuitem" class="" href="/tags/">
+                
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-tag flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-tag"></use></svg>
+
+                <span>标签</span>
+              </a>
+            
+              <a role="menuitem" class="" href="/archives/">
+                
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-archive flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-archive"></use></svg>
+
+                <span>归档</span>
+              </a>
+            
+          </div>
+        </div>
+      
+    
+      
+        <a class="site-nav-link " href="/links/">
+          
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-link"></use></svg>
+
+          <span>友链</span>
+        </a>
+      
+    
+      
+        <a class="site-nav-link " href="/about/">
+          
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-user"></use></svg>
+
+          <span>关于</span>
+        </a>
+      
+    
+  </nav>
+
+  <div class="header-tools">
+    <button class="icon-button js-search-open" type="button" aria-label="搜索文章">
+      
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-search"></use></svg>
+
+    </button>
+    <div class="accent-picker">
+      <button class="icon-button accent-toggle" type="button" aria-label="选择主题色" title="选择主题色" aria-haspopup="true" aria-expanded="false" aria-controls="accent-menu">
+        
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-palette flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-palette"></use></svg>
+
+      </button>
+      <div class="accent-menu" id="accent-menu" role="menu" aria-label="主题色">
+        <button type="button" class="accent-option" role="menuitemradio" aria-label="橙色" aria-checked="false" data-accent-option="orange">
+          <span class="accent-swatch accent-swatch--orange" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="accent-option" role="menuitemradio" aria-label="紫色" aria-checked="false" data-accent-option="purple">
+          <span class="accent-swatch accent-swatch--purple" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="accent-option" role="menuitemradio" aria-label="樱花粉" aria-checked="false" data-accent-option="sakura">
+          <span class="accent-swatch accent-swatch--sakura" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="accent-option" role="menuitemradio" aria-label="蓝色" aria-checked="false" data-accent-option="blue">
+          <span class="accent-swatch accent-swatch--blue" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="accent-option" role="menuitemradio" aria-label="粉色" aria-checked="false" data-accent-option="pink">
+          <span class="accent-swatch accent-swatch--pink" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="accent-option" role="menuitemradio" aria-label="绿色" aria-checked="false" data-accent-option="green">
+          <span class="accent-swatch accent-swatch--green" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="accent-option" role="menuitemradio" aria-label="黑色" aria-checked="false" data-accent-option="black">
+          <span class="accent-swatch accent-swatch--black" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+    <button class="theme-toggle" type="button" aria-label="切换颜色模式">
+      <span class="theme-icon theme-icon--sun">
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-sun"></use></svg>
+</span>
+      <span class="theme-icon theme-icon--moon">
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-moon"></use></svg>
+</span>
+    </button>
+  </div>
+</header>
+
+
+  
+  <main class="paper-shell paper-shell--article">
+    
+
+<aside id="paper-sidebar-drawer" class="paper-sidebar paper-sidebar--right" aria-label="侧边栏">
+  <div class="drawer-toolbar" aria-label="侧边栏工具">
+    <div class="drawer-accent-options" role="group" aria-label="主题色">
+      <button type="button" class="accent-option" aria-label="橙色" aria-pressed="false" data-accent-option="orange">
+        <span class="accent-swatch accent-swatch--orange" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="accent-option" aria-label="紫色" aria-pressed="false" data-accent-option="purple">
+        <span class="accent-swatch accent-swatch--purple" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="accent-option" aria-label="樱花粉" aria-pressed="false" data-accent-option="sakura">
+        <span class="accent-swatch accent-swatch--sakura" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="accent-option" aria-label="蓝色" aria-pressed="false" data-accent-option="blue">
+        <span class="accent-swatch accent-swatch--blue" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="accent-option" aria-label="粉色" aria-pressed="false" data-accent-option="pink">
+        <span class="accent-swatch accent-swatch--pink" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="accent-option" aria-label="绿色" aria-pressed="false" data-accent-option="green">
+        <span class="accent-swatch accent-swatch--green" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="accent-option" aria-label="黑色" aria-pressed="false" data-accent-option="black">
+        <span class="accent-swatch accent-swatch--black" aria-hidden="true"></span>
+      </button>
+    </div>
+    <button class="icon-button drawer-close js-sidebar-close" type="button" aria-label="关闭侧边栏">
+      
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-x"></use></svg>
+
+    </button>
+  </div>
+
+  <section class="side-card nav-card">
+    <nav class="site-nav-drawer" aria-label="移动端导航">
+      
+        
+          <a class="" href="/">
+            
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-house flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-house"></use></svg>
+
+            <span>首页</span>
+          </a>
+        
+      
+        
+          <div class="drawer-nav-group">
+            <button class="drawer-nav-parent" type="button" aria-expanded="false">
+              
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-folder"></use></svg>
+
+              <span>文章</span>
+            </button>
+            <div class="drawer-nav-children">
+              
+                <a class="" href="/categories/">
+                  
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-folder"></use></svg>
+
+                  <span>分类</span>
+                </a>
+              
+                <a class="" href="/tags/">
+                  
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-tag flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-tag"></use></svg>
+
+                  <span>标签</span>
+                </a>
+              
+                <a class="" href="/archives/">
+                  
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-archive flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-archive"></use></svg>
+
+                  <span>归档</span>
+                </a>
+              
+            </div>
+          </div>
+        
+      
+        
+          <a class="" href="/links/">
+            
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-link"></use></svg>
+
+            <span>友链</span>
+          </a>
+        
+      
+        
+          <a class="" href="/about/">
+            
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-user"></use></svg>
+
+            <span>关于</span>
+          </a>
+        
+      
+    </nav>
+  </section>
+
+  <section class="side-card profile-card">
+    
+      <div class="avatar avatar--image avatar--circle">
+        <img src="https://avatars.githubusercontent.com/u/66863012?s=400&amp;u=12653af0def352c0458bfcf15b96cfa21fcaf518&amp;v=4" alt="ZapcoMan" loading="lazy" referrerpolicy="no-referrer">
+      </div>
+    
+    <h3>ZapcoMan</h3>
+    <p class="profile-role">日常记录</p>
+    <p>独立开发者 主攻方向：Java 后端开发（Spring Boot + Vue3 全栈）Python 脚本开发（网络编程、爬虫、数据处理、信息安全工具、自动化运维,渗透测试工具）</p>
+    
+      <div class="site-info" aria-label="站点信息">
+        
+          
+            <a class="site-info__item" href="/archives/">
+              <strong>195</strong>
+              <span>文章</span>
+            </a>
+          
+        
+          
+            <a class="site-info__item" href="/categories/">
+              <strong>61</strong>
+              <span>分类</span>
+            </a>
+          
+        
+          
+            <a class="site-info__item" href="/tags/">
+              <strong>664</strong>
+              <span>标签</span>
+            </a>
+          
+        
+      </div>
+    
+    <div class="socials">
+      
+        <a href="https://github.com/ZapcoMan" target="_blank" rel="noopener" aria-label="GitHub" data-tooltip="GitHub">
+          
+            
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" class="lucide lucide-github flatpaper-icon flatpaper-icon--fa-brands" aria-hidden="true"><use href="#flatpaper-icon-fa-brands-github"></use></svg>
+
+          
+        </a>
+      
+        <a href="https://space.bilibili.com/544166891" target="_blank" rel="noopener" aria-label="Bilibili" data-tooltip="Bilibili">
+          
+            
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" class="lucide lucide-bilibili flatpaper-icon flatpaper-icon--fa-brands" aria-hidden="true"><use href="#flatpaper-icon-fa-brands-bilibili"></use></svg>
+
+          
+        </a>
+      
+        <a href="#" target="_blank" rel="noopener" aria-label="掘金" data-tooltip="掘金">
+          
+            
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-send flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-send"></use></svg>
+
+          
+        </a>
+      
+      
+        
+        
+        <a href="/atom.xml" aria-label="RSS feed" data-tooltip="RSS feed">
+          
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-rss"></use></svg>
+
+        </a>
+      
+    </div>
+  </section>
+
+  
+
+  
+    <div class="post-sticky-stack">
+      <section class="side-card toc-card">
+        <header class="toc-card__head">
+          <h2>
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-table-of-contents flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-table-of-contents"></use></svg>
+文章目录</h2>
+          <button type="button" class="toc-toggle-all" data-action="toggle-toc" aria-pressed="false" aria-label="展开全部目录" title="展开全部目录">
+            
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-chevron-down"></use></svg>
+
+          </button>
+        </header>
+        <div class="toc-content">
+          
+            <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E6%8A%8A%E6%97%B6%E9%97%B4%E7%BA%BF%E6%91%8A%E5%B9%B3%EF%BC%9A72-%E5%B0%8F%E6%97%B6%E9%87%8C%E5%8F%91%E7%94%9F%E4%BA%86%E4%BB%80%E4%B9%88"><span class="toc-text">一、先把时间线摊平：72 小时里发生了什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E5%85%88%E5%88%92%E8%BE%B9%E7%95%8C%EF%BC%9A%E8%B0%81%E5%9C%A8%E5%B0%84%E7%A8%8B%E5%86%85%EF%BC%8C%E8%B0%81%E5%AE%8C%E5%85%A8%E6%97%A0%E5%85%B3"><span class="toc-text">二、先划边界：谁在射程内，谁完全无关</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E6%94%BB%E5%87%BB%E9%9D%A2%E5%9C%A8%E7%BC%96%E8%AF%91%E6%9C%9F%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E8%BF%90%E8%A1%8C%E6%9C%9F"><span class="toc-text">三、攻击面在编译期，而不是运行期</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E5%9B%9B%E5%B1%82%E7%BC%BA%E9%99%B7%E9%93%BE%EF%BC%9A%E5%8D%95%E7%8B%AC%E7%9C%8B%E9%83%BD%E4%B8%8D%E8%87%B4%E5%91%BD%EF%BC%8C%E4%B8%B2%E8%B5%B7%E6%9D%A5%E5%B0%B1%E6%98%AF-RCE"><span class="toc-text">四、四层缺陷链：单独看都不致命，串起来就是 RCE</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-Gadget-A-1%EF%BC%9A-%E4%B9%9F%E6%98%AF"><span class="toc-text">4.1 Gadget A-1：... 也是 ..</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-Gadget-A-2%EF%BC%9A%E8%B7%AF%E5%BE%84%E4%B8%80%E9%95%BF%EF%BC%8C%E6%A0%A1%E9%AA%8C%E5%B0%B1%E6%9D%BE%E4%BA%86"><span class="toc-text">4.2 Gadget A-2：路径一长，校验就松了</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-Gadget-B%EF%BC%9Aaspnet-filter-dll-%E7%9A%84%E6%9F%A5%E8%AF%A2%E4%B8%B2%E8%B5%B0%E7%A7%81"><span class="toc-text">4.3 Gadget B：aspnet_filter.dll 的查询串走私</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-4-Gadget-C%EF%BC%9A-ExternalSource-%E7%9A%84%E6%9C%AA%E8%BD%AC%E4%B9%89%E8%B7%AF%E5%BE%84"><span class="toc-text">4.4 Gadget C：#ExternalSource 的未转义路径</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-5-%E8%BD%BD%E4%BD%93%EF%BC%9AWinSxS-%E9%87%8C%E9%82%A3%E4%B8%AA%E6%B2%A1%E4%BA%BA%E6%B3%A8%E6%84%8F%E7%9A%84-default-aspx"><span class="toc-text">4.5 载体：WinSxS 里那个没人注意的 default.aspx</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E8%AF%B7%E6%B1%82%E9%95%BF%E4%BB%80%E4%B9%88%E6%A0%B7%EF%BC%9A%E4%BA%94%E4%B8%AA%E7%89%87%E6%AE%B5%EF%BC%8C%E4%B8%80%E6%AE%B5%E6%97%85%E7%A8%8B"><span class="toc-text">五、请求长什么样：五个片段，一段旅程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E4%B8%BA%E4%BB%80%E4%B9%88-500-%E4%B9%9F%E7%AE%97%E6%89%93%E7%A9%BF%EF%BC%9AShared-Sub-New-%E7%9A%84%E6%97%B6%E6%9C%BA"><span class="toc-text">六、为什么 500 也算打穿：Shared Sub New 的时机</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81%E4%B8%A4%E4%B8%AA%E5%88%A9%E7%94%A8%E7%BB%86%E8%8A%82%EF%BC%9AURL-%E7%BC%93%E5%AD%98%E4%B8%8E%E4%B8%A4%E6%AE%B5%E5%BC%8F-stager"><span class="toc-text">七、两个利用细节：URL 缓存与两段式 stager</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-%E5%90%8C%E4%B8%80%E4%B8%AA-URL-%E5%8F%AA%E7%BC%96%E8%AF%91%E4%B8%80%E6%AC%A1"><span class="toc-text">7.1 同一个 URL 只编译一次</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-%E4%B8%A4%E6%AE%B5%E5%BC%8F-stager%EF%BC%9A%E4%B8%8D%E8%90%BD%E7%9B%98%E3%80%81%E6%AF%8F%E8%AF%B7%E6%B1%82%E6%8D%A2%E8%BD%BD%E8%8D%B7"><span class="toc-text">7.2 两段式 stager：不落盘、每请求换载荷</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AB%E3%80%81%E6%AD%A6%E5%99%A8%E5%8C%96%E9%80%9F%E5%BA%A6%EF%BC%9A%E4%BB%8E%E3%80%8C%E6%89%AB%E6%8F%8F%E4%B8%BA%E4%B8%BB%E3%80%8D%E5%88%B0-24-%E5%B0%8F%E6%97%B6%E5%85%A8%E6%B5%81%E7%A8%8B"><span class="toc-text">八、武器化速度：从「扫描为主」到 24 小时全流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B9%9D%E3%80%81%E6%A3%80%E6%B5%8B%EF%BC%9A%E6%8A%8A%E3%80%8Cw3wp-%E8%B0%83-vbc%E3%80%8D%E5%BD%93%E6%88%90%E4%B8%80%E6%9D%A1%E9%AB%98%E4%BB%B7%E5%80%BC%E4%BF%A1%E5%8F%B7"><span class="toc-text">九、检测：把「w3wp 调 vbc」当成一条高价值信号</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#9-1-IIS-%E6%97%A5%E5%BF%97-HTTPERR-%E5%B1%82"><span class="toc-text">9.1 IIS 日志 &#x2F; HTTPERR 层</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-2-%E4%B8%BB%E6%9C%BA%E4%BE%A7%EF%BC%9A%E8%BF%9B%E7%A8%8B%E8%B0%B1%E7%B3%BB%E4%B8%8E%E6%96%87%E4%BB%B6%E8%90%BD%E5%9C%B0"><span class="toc-text">9.2 主机侧：进程谱系与文件落地</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E3%80%81%E4%BF%AE%E5%A4%8D%E4%B8%8E%E7%BC%93%E8%A7%A3%EF%BC%9AP0-P1-P2"><span class="toc-text">十、修复与缓解：P0 &#x2F; P1 &#x2F; P2</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E4%B8%80%E4%B8%AA%E5%8F%8D%E7%9B%B4%E8%A7%89%E7%9A%84%E7%BB%93%E5%B0%BE%EF%BC%9AURL-%E6%98%AF%E6%95%B0%E6%8D%AE%EF%BC%8C%E4%BB%A3%E7%A0%81%E6%98%AF%E4%BB%A3%E7%A0%81%EF%BC%8C%E4%B8%AD%E9%97%B4%E4%B8%8D%E8%AF%A5%E6%9C%89%E6%8D%B7%E5%BE%84"><span class="toc-text">十一、一个反直觉的结尾：URL 是数据，代码是代码，中间不该有捷径</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E5%85%AC%E5%BC%80%E6%9D%A5%E6%BA%90"><span class="toc-text">主要公开来源</span></a></li></ol>
+          
+        </div>
+      </section>
+      
+
+  <section class="side-card recent-card latest-posts-card">
+    <h2>
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-history flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-history"></use></svg>
+最新文章</h2>
+    <ul class="recent-list">
+      
+        <li>
+          <a class="recent-item" href="/2026/12/30/20261230/2026123002/">
+            <strong>我没登录，只开了条匿名 svcctl 管道：Samba 的 8 KiB 堆泄露，读出了域控机器密码</strong>
+            <em>2026-12-30</em>
+          </a>
+        </li>
+      
+        <li>
+          <a class="recent-item" href="/2026/12/30/20261230/2026123001/">
+            <strong>内核把 /bin/su 的只读页递给了我：Dirty Wrap 绕一圈 kTLS 环，八年老洞换一个 root</strong>
+            <em>2026-12-30</em>
+          </a>
+        </li>
+      
+        <li>
+          <a class="recent-item" href="/2026/11/30/20261130/2026113003/">
+            <strong>你的进程里住着别人的代码：Fragnesia、Node2Shell 与「组件到宿主」RCE 的通用套路——信任边界为什么总是画在库里</strong>
+            <em>2026-11-30</em>
+          </a>
+        </li>
+      
+        <li>
+          <a class="recent-item" href="/2026/11/30/20261130/2026113002/">
+            <strong>开个 Guest 分享图表，监控平台自己变成了被监控的对象：Cacti 未授权 RCE 拆解——从 LIMIT 注入到 poller_item 污染</strong>
+            <em>2026-11-30</em>
+          </a>
+        </li>
+      
+        <li>
+          <a class="recent-item" href="/2026/11/30/20261130/2026113001/">
+            <strong>没有一个单独算严重，串起来就是管理员会话：GeoServer 五连漏洞链拆解——从 WFS 报错泄露一路打到 JDBC 反序列化</strong>
+            <em>2026-11-30</em>
+          </a>
+        </li>
+      
+    </ul>
+  </section>
+
+
+    </div>
+  
+
+  
+
+</aside>
+
+    <section class="paper-main">
+      
+
+<div class="article-tape-wrap">
+<span class="tape tape--top-right" aria-hidden="true"></span>
+<article class="article-paper">
+  
+  <header class="article-header">
+    
+      <a class="label-pill" href="/categories/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/">
+        
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-folder"></use></svg>
+
+        网络安全
+      </a>
+    
+    <h1>我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe</h1>
+    <div class="meta-line meta-line--article">
+      <span class="meta-date">
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-calendar"></use></svg>
+2026-12-30</span>
+      
+        <span class="meta-tags">
+          
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-tag flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-tag"></use></svg>
+
+          <a class="meta-tag-link" href="/tags/%E5%A8%81%E8%83%81%E7%8B%A9%E7%8C%8E/">#威胁狩猎</a><a class="meta-tag-link" href="/tags/NemesIIS/">#NemesIIS</a><a class="meta-tag-link" href="/tags/CVE-2026-142748/">#CVE-2026-142748</a><a class="meta-tag-link" href="/tags/ASP-NET/">#ASP.NET</a><a class="meta-tag-link" href="/tags/IIS/">#IIS</a><a class="meta-tag-link" href="/tags/%E4%BB%A3%E7%A0%81%E6%B3%A8%E5%85%A5/">#代码注入</a><a class="meta-tag-link" href="/tags/vbc-exe/">#vbc.exe</a><a class="meta-tag-link" href="/tags/machineKey/">#machineKey</a>
+        </span>
+      
+    </div>
+  </header>
+
+  
+
+
+  <div class="article-content">
+    <blockquote>
+<p>2026 年 12 月 8 日，微软在月度补丁日修了一个 <code>.NET Framework</code> 的漏洞，编号 CVE-2026-142748，代号 <strong>NemesIIS</strong>，CVSS 9.8。它不碰内存：没有栈溢出，没有 UAF，没有堆喷射。它做的事只有一件——<strong>把 HTTP 请求里的路径写进一段生成出来的 VB.NET 源码，而这段源码会被 IIS 亲手交给 <code>vbc.exe</code> 编译。</strong></p>
+<p>12 月 9 日，完整根因分析与 PoC 公开，同一天出现野外利用，CISA 把它列入 KEV，给联邦民事机构压了 72 小时的修复期限。到 12 月 10 日晚间，微软又被迫发了一个带外更新，补第三个正在被利用的 IIS 漏洞。</p>
+<p>很多早期通报把它归类为「自动化侦察为主」。但端点遥测后来讲的是另一个故事：<strong>补丁发布后 24 小时内，Webshell、提权、后门账号、密钥窃取、勒索软件载荷，已经全在流水线上了。</strong></p>
+</blockquote>
+<h2 id="一、先把时间线摊平：72-小时里发生了什么"><a href="#一、先把时间线摊平：72-小时里发生了什么" class="headerlink" title="一、先把时间线摊平：72 小时里发生了什么"></a>一、先把时间线摊平：72 小时里发生了什么</h2><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>事件</th>
+<th>来源 &#x2F; 备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2026-12-02</td>
+<td>研究者向微软私下报告该漏洞</td>
+<td>Searchlight Cyber（Adam Kues）；有报道提到 OpenAI Daybreak 大模型在发现过程中提供协助</td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td>微软「补丁星期二」发布 .NET Framework 安全更新修复 CVE-2026-142748</td>
+<td>官方修复日</td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td>同日还修复 HTTP.sys 越界读 CVE-2026-145705（「iis2bleed」，特定条件下可泄露 <code>web.config</code> 中的 machineKey）</td>
+<td>后续被多方报告提及</td>
+</tr>
+<tr>
+<td>2026-12-09</td>
+<td>VulnCheck 公布根因分析，Searchlight Cyber 公布技术细节与可运行 PoC</td>
+<td>全技术披露</td>
+</tr>
+<tr>
+<td>2026-12-09</td>
+<td>数小时内开始出现野外利用；CISA 将 CVE-2026-142748 列入 KEV</td>
+<td>72 小时修复期限（BOD 26-04）</td>
+</tr>
+<tr>
+<td>2026-12-09</td>
+<td>监测机构记录到扫描、验证、投递 WebShell 的自动化流量</td>
+<td>Huntress、Cynet、BlueVoyant 等遥测</td>
+</tr>
+<tr>
+<td>2026-12-10</td>
+<td>微软发布带外更新，修复正被在野利用的 IIS 漏洞 CVE-2026-105519</td>
+<td>三个补丁缺一不可</td>
+</tr>
+<tr>
+<td>2026-12-10 起</td>
+<td>出现多团伙后渗透：GodPotato 提权、后门管理员账号、挖矿、勒索、凭据翻找</td>
+<td>端点遥测</td>
+</tr>
+<tr>
+<td>披露后 48 小时</td>
+<td>至少 8 个相互独立的后渗透集群被追踪到</td>
+<td>含挖矿、僵尸网络、密钥窃取等</td>
+</tr>
+<tr>
+<td>约 72 小时</td>
+<td>Huntress 确认 1,579 台服务器中招；另一家遥测称 1,400+ 组织、1,500+ 服务器受影响</td>
+<td>第三方口径，非官方统计</td>
+</tr>
+<tr>
+<td>12 月中旬</td>
+<td>云 WAF 规则陆续上线；研究者发布 Windows Server 2012 R2 第三方缓解方案</td>
+<td>缓解不等于补丁</td>
+</tr>
+<tr>
+<td>2026-12-30</td>
+<td>本文成稿</td>
+<td>距离补丁日 22 天</td>
+</tr>
+</tbody></table>
+<p>这张表里最值得停下来看的是时间差：<strong>从补丁发布到全网武器化，按小时计。</strong> 过去我们习惯的节奏是「漏洞公开 → 几天内出 PoC → 一两周内出现利用」。这次是：同一天补丁、同一天根因、同一天 PoC、同一天在野、同一天进 KEV。对防守方来说，「等厂商出规则、等情报更新、周末再打补丁」这套流程，已经追不上事件的速度。</p>
+<h2 id="二、先划边界：谁在射程内，谁完全无关"><a href="#二、先划边界：谁在射程内，谁完全无关" class="headerlink" title="二、先划边界：谁在射程内，谁完全无关"></a>二、先划边界：谁在射程内，谁完全无关</h2><p>每次有大洞，最先出现的混乱是「满屏都在说 IIS，那我们公司是不是全中招了」。先把边界钉死：</p>
+<table>
+<thead>
+<tr>
+<th>环境 &#x2F; 技术栈</th>
+<th>是否受 CVE-2026-142748 影响</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows Server 2016 &#x2F; 2019 &#x2F; 2022 &#x2F; 2025 + IIS + 经典 ASP.NET（.NET Framework 3.5、4.6.2–4.8.1）</td>
+<td><strong>受影响（高危）</strong></td>
+<td>补丁 + 重启，公网资产优先</td>
+</tr>
+<tr>
+<td>Windows Server 2012 &#x2F; 2012 R2 + IIS + .NET Framework</td>
+<td><strong>受影响（极危，无官方补丁）</strong></td>
+<td>扩展安全更新已于 2026 年 10 月结束；第三方实测可利用，需隔离 &#x2F; 下线 &#x2F; 迁移或采用第三方缓解</td>
+</tr>
+<tr>
+<td>Windows 10 &#x2F; 11 上启用 IIS 与 ASP.NET</td>
+<td>受影响</td>
+<td>桌面系统同样可能被当作跳板</td>
+</tr>
+<tr>
+<td>依赖 ASP.NET 运行时编译的第三方系统：Exchange Server、SharePoint、RD Web Access、WSUS、各类 OA &#x2F; ERP</td>
+<td><strong>重点目标</strong></td>
+<td>多个通告指出 Exchange 可在未认证状态下被利用；SharePoint 等也在受影响面</td>
+</tr>
+<tr>
+<td>仅装 IIS、未启用 ASP.NET &#x2F; 未使用 .NET Framework 的站点</td>
+<td>视配置</td>
+<td>攻击链依赖 ASP.NET 动态编译管线；建议按官方检测脚本核实</td>
+</tr>
+<tr>
+<td>ASP.NET Core &#x2F; .NET 5+ &#x2F; .NET 6&#x2F;8&#x2F;9</td>
+<td><strong>不受影响</strong></td>
+<td>不要因为「都是 .NET」就停业务</td>
+</tr>
+<tr>
+<td>Linux 上的 Nginx &#x2F; Apache &#x2F; Kestrel &#x2F; Java &#x2F; Go &#x2F; Node.js</td>
+<td><strong>不受影响</strong></td>
+<td>直接排除</td>
+</tr>
+<tr>
+<td>已安装 2026-12-08 之后 .NET Framework 更新并重启的机器</td>
+<td>该漏洞路径已封</td>
+<td>仍需排查是否曾暴露、是否需轮换密钥</td>
+</tr>
+</tbody></table>
+<p>一个容易漏的点：<strong>「Windows 月度累积更新」不等于「.NET Framework 更新」</strong>。多数系统上两者分开安装，只打了前者、没打后者，服务器照样脆弱。这也是为什么很多单位在「我们已经打了 12 月补丁」之后仍然被打穿。</p>
+<p>此外，同一周里还有两个「必须一起装」的补丁：</p>
+<table>
+<thead>
+<tr>
+<th>漏洞</th>
+<th>位置</th>
+<th>为什么不能漏</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CVE-2026-142748（NemesIIS）</td>
+<td>ASP.NET 运行时编译</td>
+<td>本文主角，未认证 RCE</td>
+</tr>
+<tr>
+<td>CVE-2026-105519</td>
+<td>IIS 访问限制绕过</td>
+<td>12 月 10 日带外更新，正在被在野利用；12 月 8 日打完补丁的机器仍暴露</td>
+</tr>
+<tr>
+<td>CVE-2026-145705（iis2bleed）</td>
+<td>HTTP.sys 越界读</td>
+<td>特定配置下可泄露 <code>web.config</code> 里的 machineKey；.NET Framework 更新不覆盖它</td>
+</tr>
+</tbody></table>
+<h2 id="三、攻击面在编译期，而不是运行期"><a href="#三、攻击面在编译期，而不是运行期" class="headerlink" title="三、攻击面在编译期，而不是运行期"></a>三、攻击面在编译期，而不是运行期</h2><p>要理解这个洞为什么「不需要业务代码有漏洞」，得先看经典 ASP.NET 怎么处理一个 <code>.aspx</code> 页面请求：</p>
+<ol>
+<li>HTTP.sys 在内核&#x2F;用户态边界解析请求，把 URL 拆成路径与查询串；</li>
+<li>IIS 把请求交给 ASP.NET——两者在同一个 <code>w3wp.exe</code> 进程里反复回传，各自维护一份对路径的理解；</li>
+<li>请求命中 <code>.aspx</code> 页面时，<code>BuildManager</code> 在首次访问时触发<strong>运行时编译</strong>：把页面标记、指令、代码块翻译成一份临时源码文件（C# 或 VB.NET）；</li>
+<li><code>vbc.exe</code> 或 <code>csc.exe</code> 把源码编译成 <code>App_Web_*.dll</code>，加载进工作进程并执行。</li>
+</ol>
+<p>在这套机制里，有一个不起眼但必须做的事：ASP.NET 要把「这个类来自哪个物理文件」告诉编译器，用于行号映射和调试。生成出来的源码里有这样一条指令：</p>
+<figure class="highlight vbnet"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">ExternalSource</span>(&quot;C:\inetpub\wwwroot\Default.aspx&quot;, 1)</span></span><br></pre></td></tr></table></figure>
+
+<p>问题就埋在这里：<strong>这条指令里的物理路径，来自请求，而且没有被转义。</strong></p>
+<p>在正常运行的系统里，这条路径由服务器根据 URL 拼出来，看着人畜无害。但如果攻击者能让路径里出现「编译器不认识是字符串结束、运行时也不认识是危险字符」的特殊字符，并且让这个路径指向一个真实存在、会被编译的页面，那么生成出来的 VB 源码就不再是「加上一条注释」，而是「闭合字符串，换行，接攻击者语句」。</p>
+<p>这类漏洞的分类是 CWE-94（代码生成控制不当 &#x2F; 代码注入），不是内存破坏。它的核心问题一句话就能说完：</p>
+<blockquote>
+<p><strong>编译器把它当代码的东西，和运行时把它当数据的路径，是同一个东西。</strong></p>
+</blockquote>
+<h2 id="四、四层缺陷链：单独看都不致命，串起来就是-RCE"><a href="#四、四层缺陷链：单独看都不致命，串起来就是-RCE" class="headerlink" title="四、四层缺陷链：单独看都不致命，串起来就是 RCE"></a>四、四层缺陷链：单独看都不致命，串起来就是 RCE</h2><table>
+<thead>
+<tr>
+<th>层</th>
+<th>组件 &#x2F; 位置</th>
+<th>缺陷</th>
+<th>它提供了什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Gadget A-1</td>
+<td>旧式路径规范化（<code>Path.LegacyNormalizePath</code>）</td>
+<td>把 <code>...</code> 这类多连点段折叠成 <code>..</code></td>
+<td>制造目录穿越</td>
+</tr>
+<tr>
+<td>Gadget A-2</td>
+<td>可疑路径校验（<code>FileUtil.IsSuspiciousPhysicalPath</code>）</td>
+<td>路径超过 259 字符（或含冒号）后退化为仅查 <code>\..</code> 的弱检查</td>
+<td>让 <code>...</code> 穿越不再被识别为穿越</td>
+</tr>
+<tr>
+<td>Gadget B</td>
+<td><code>aspnet_filter.dll</code>（无 Cookie 会话重写）</td>
+<td>剥离令牌后悬空指针，把 <code>?</code> 之后查询串内容带进 <code>PathInfo</code></td>
+<td>绕过 HTTP.sys 字符校验与 260 字符 URL 长度限制</td>
+</tr>
+<tr>
+<td>Gadget C</td>
+<td><code>VBCodeGenerator.GenerateLinePragmaStart()</code></td>
+<td>把物理路径拼进 <code>#ExternalSource(&quot;...&quot;)</code>，零转义</td>
+<td>弯引号（U+201C &#x2F; U+201D）闭合字符串，U+2028 换行，注入 VB 语句</td>
+</tr>
+<tr>
+<td>载体</td>
+<td>WinSxS 中的 <code>aspnet_webadmin</code>（目录名含固定片段 <code>b03f5f7f11d50a3a</code>）</td>
+<td>一个真实存在的 VB 页面，目录名可枚举</td>
+<td>被编译的落点</td>
+</tr>
+<tr>
+<td>执行时机</td>
+<td>VB.NET 类型初始化器（<code>Shared Sub New</code>）</td>
+<td>页面类型被加载时先执行静态构造</td>
+<td>在「路径以 <code>..</code> 开头」抛错之前就跑完</td>
+</tr>
+<tr>
+<td>前提</td>
+<td><code>targetFramework &lt; 4.6.2</code>、未打 2026-12-08 补丁、Web 根目录在 <code>C:</code>（universal 技术）</td>
+<td>默认配置即满足大部分</td>
+<td>无需业务漏洞</td>
+</tr>
+</tbody></table>
+<p>下面逐层拆开。</p>
+<h3 id="4-1-Gadget-A-1：-也是"><a href="#4-1-Gadget-A-1：-也是" class="headerlink" title="4.1 Gadget A-1：... 也是 .."></a>4.1 Gadget A-1：<code>...</code> 也是 <code>..</code></h3><p>在 Windows 的路径语义里，<code>..</code> 是上级目录。而在旧版 .NET 的路径处理里，<strong>三个点及以上的段 <code>...</code> 也会被折叠成 <code>..</code></strong>。这是历史兼容性行为，由 <code>targetFramework</code> 版本控制：当应用声明 <code>&lt; 4.6.2</code>，或者显式打开了旧式路径处理开关 <code>Switch.System.IO.UseLegacyPathHandling</code>，这种行为就生效。</p>
+<p>因此，URL 里的 <code>/.../.../.../</code> 在旧路径处理下，等价于一层层往上跳目录。要跳到哪里？跳到系统自带的组件目录 <code>WinSxS</code>。</p>
+<h3 id="4-2-Gadget-A-2：路径一长，校验就松了"><a href="#4-2-Gadget-A-2：路径一长，校验就松了" class="headerlink" title="4.2 Gadget A-2：路径一长，校验就松了"></a>4.2 Gadget A-2：路径一长，校验就松了</h3><p>ASP.NET 会做一道「可疑物理路径」检查，思路是比对规范化前后的路径，看里面有没有 <code>..</code>。但这道检查只在路径长度小于 260 个字符时认真执行。<strong>达到或超过 260 字符后，代码退回到一个手写的弱检查，只看路径里有没有字面量 <code>\..</code>。</strong></p>
+<p>于是攻击者在 URL 里塞进一长串填充（公开 PoC 里是一串 <code>ssss...</code>），把物理路径顶过 259 个字符，前面那些三连点穿越就不再被当作 <code>..</code>，校验通过。</p>
+<h3 id="4-3-Gadget-B：aspnet-filter-dll-的查询串走私"><a href="#4-3-Gadget-B：aspnet-filter-dll-的查询串走私" class="headerlink" title="4.3 Gadget B：aspnet_filter.dll 的查询串走私"></a>4.3 Gadget B：<code>aspnet_filter.dll</code> 的查询串走私</h3><p>只要装了 ASP.NET 4.x 特性，<code>aspnet_filter.dll</code> 就会被加载——<strong>即使站点根本没用无 Cookie 会话</strong>。这个 ISAPI 过滤器负责剥离形如 <code>/(X(A))/</code> 的会话令牌。它的缺陷是：当剥离令牌之后紧跟着一个 <code>?</code>，会留下一个没有回退的保存查询串指针，<code>?</code> 后面的查询串文本因此被当成 <code>PathInfo</code> 的一部分送进 ASP.NET 的路径处理。</p>
+<p>这一层同时干了两件事：</p>
+<ul>
+<li>绕过 HTTP.sys 对路径字符的校验——那段内容原本不在「路径」里；</li>
+<li>绕过默认的 260 字符 URL 长度限制，才能把超长填充塞进路径。</li>
+</ul>
+<h3 id="4-4-Gadget-C：-ExternalSource-的未转义路径"><a href="#4-4-Gadget-C：-ExternalSource-的未转义路径" class="headerlink" title="4.4 Gadget C：#ExternalSource 的未转义路径"></a>4.4 Gadget C：<code>#ExternalSource</code> 的未转义路径</h3><p>最后一步，<code>VBCodeGenerator.GenerateLinePragmaStart()</code> 把页面的物理路径原样写进 <code>#ExternalSource(&quot;...&quot;)</code>。ASP.NET 在路径里会拒绝 ASCII 双引号，但 VB.NET 编译器还会把下面这几类字符当成字符串分隔符或换行：</p>
+<table>
+<thead>
+<tr>
+<th>字符</th>
+<th>Unicode</th>
+<th>vbc 怎么理解</th>
+<th>攻击者拿它做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>左弯引号 <code>“</code></td>
+<td>U+201C</td>
+<td>字符串定界符</td>
+<td>闭合 &#x2F; 重开字符串</td>
+</tr>
+<tr>
+<td>右弯引号 <code>”</code></td>
+<td>U+201D</td>
+<td>字符串定界符</td>
+<td>提前闭合 <code>#ExternalSource(&quot;...&quot;)</code></td>
+</tr>
+<tr>
+<td>全角引号等变体</td>
+<td>—</td>
+<td>同样被认作引号</td>
+<td>变体绕过</td>
+</tr>
+<tr>
+<td>行分隔符</td>
+<td>U+2028</td>
+<td>换行</td>
+<td>把注入语句换到下一行</td>
+</tr>
+<tr>
+<td>段分隔符</td>
+<td>U+2029</td>
+<td>换行</td>
+<td>同上</td>
+</tr>
+</tbody></table>
+<p>把编码后的 U+201D 和 U+2028 放进请求路径，生成出来的源码就变成了：先闭合 pragma 字符串，再换行，接攻击者写的任意 VB 语句。</p>
+<h3 id="4-5-载体：WinSxS-里那个没人注意的-default-aspx"><a href="#4-5-载体：WinSxS-里那个没人注意的-default-aspx" class="headerlink" title="4.5 载体：WinSxS 里那个没人注意的 default.aspx"></a>4.5 载体：WinSxS 里那个没人注意的 <code>default.aspx</code></h3><p>注入的源码得有一个真实页面来承载。链子指向的落点是 Windows 组件存储里的 ASP.NET Web 管理工具页面：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">C:\Windows\WinSxS\..._netfx4-aspnet_webadmin_b03f5f7f11d50a3a_...\default.aspx</span><br></pre></td></tr></table></figure>
+
+<p>它有三个「好」：真实存在、没有 <code>Language</code> 指令（所以 ASP.NET 默认按 VB 编译，弯引号技巧才成立）、目录名里含固定片段 <code>b03f5f7f11d50a3a</code>（候选列表很短，可以枚举）。在 Server 2012 R2 及以上，PowerShell Web Access、RD Web Access 等页面也能当替代载体。</p>
+<h2 id="五、请求长什么样：五个片段，一段旅程"><a href="#五、请求长什么样：五个片段，一段旅程" class="headerlink" title="五、请求长什么样：五个片段，一段旅程"></a>五、请求长什么样：五个片段，一段旅程</h2><p>公开 PoC 把请求形态做了脱敏展示，为便于理解，把它的结构拆成几段（<strong>以下只讲形状，不提供可投递的完整 URL</strong>）：</p>
+<table>
+<thead>
+<tr>
+<th>片段</th>
+<th>形态（示意）</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>无 Cookie 会话令牌</td>
+<td><code>/(X(A))/</code></td>
+<td>触发 <code>aspnet_filter.dll</code> 令牌剥离</td>
+</tr>
+<tr>
+<td>闭合引号</td>
+<td>冒号 + <code>%E2%80%9D</code> + <code>,1)</code></td>
+<td>提前闭合 <code>#ExternalSource(&quot;...&quot;)</code> 并保持语法配对</td>
+</tr>
+<tr>
+<td>换行</td>
+<td><code>%E2%80%A8</code></td>
+<td>把注入的 VB 语句换到下一行</td>
+</tr>
+<tr>
+<td>注入体</td>
+<td><code>Shared Sub New ... End Sub</code></td>
+<td>放在类型初始化器里；回显一个随机标记用于验证</td>
+</tr>
+<tr>
+<td>多连点穿越</td>
+<td>多段 <code>/.../</code></td>
+<td>触发旧式路径的 <code>...</code> → <code>..</code></td>
+</tr>
+<tr>
+<td>载体路径</td>
+<td><code>WinSxS/.../aspnet_webadmin_.../default.aspx</code></td>
+<td>指向被编译的页面</td>
+</tr>
+<tr>
+<td>长填充</td>
+<td>一长串 <code>s</code> 或任意字符</td>
+<td>把物理路径顶过 259 字符，让可疑路径校验失效</td>
+</tr>
+<tr>
+<td>尾部拼接</td>
+<td><code>/..?\..\..\...</code> 一类</td>
+<td>把穿越与查询串串起来，经 Gadget B 送进路径</td>
+</tr>
+</tbody></table>
+<p>这套东西最「反直觉」的一点，是它<strong>不追求 200</strong>。很多利用链的验证请求会得到 500，因为注入代码所在的页面在实例化时仍然会抛「前导 <code>..</code>」异常。但代码已经执行完了。<strong>所以「返回 500 说明没打成功」是一个错误判断。</strong></p>
+<h2 id="六、为什么-500-也算打穿：Shared-Sub-New-的时机"><a href="#六、为什么-500-也算打穿：Shared-Sub-New-的时机" class="headerlink" title="六、为什么 500 也算打穿：Shared Sub New 的时机"></a>六、为什么 500 也算打穿：<code>Shared Sub New</code> 的时机</h2><p>这里得讲清楚一个 .NET 的执行顺序问题。</p>
+<p>注入体被放进了 VB.NET 的<strong>静态构造函数</strong> <code>Shared Sub New</code>，也就是类型初始化器。ASP.NET 编译完页面后，会实例化页面类型；<strong>类型初始化器在类型被加载时就会执行，先于页面处理逻辑</strong>。也就是说：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">编译完成 → 加载页面类型 → 运行 Shared Sub New（攻击者代码在这里跑）→ 进入页面实例化 → 检测到路径以 .. 开头 → 抛异常 → 返回 500</span><br></pre></td></tr></table></figure>
+
+<p>代码在抛错之前已经执行过了。攻击者只要成功跑一次，不必等页面「正常工作」。这也解释了为什么早期很多 WAF 和人工排查都被 500 骗过去：看日志，「500 Internal Server Error」，像是请求格式不对，其实是命令已经执行完了。</p>
+<h2 id="七、两个利用细节：URL-缓存与两段式-stager"><a href="#七、两个利用细节：URL-缓存与两段式-stager" class="headerlink" title="七、两个利用细节：URL 缓存与两段式 stager"></a>七、两个利用细节：URL 缓存与两段式 stager</h2><h3 id="7-1-同一个-URL-只编译一次"><a href="#7-1-同一个-URL-只编译一次" class="headerlink" title="7.1 同一个 URL 只编译一次"></a>7.1 同一个 URL 只编译一次</h3><p>ASP.NET 会按路径缓存编译产物。同一个 URL 第二次请求时，直接用已编译好的程序集，不再重新编译，于是注入代码<strong>不会再次执行</strong>。所以实际利用里，攻击者会在 URL 尾部带一个唯一标记（毫秒时间戳 + 序号），表现为：</p>
+<ul>
+<li>同一秒内，同一载荷连发多个请求；</li>
+<li>日志上出现「404 后面跟着 200」的组合；</li>
+<li>每次 URL 都几乎相同，只有尾部几个字符不同。</li>
+</ul>
+<p>这条特征非常有用——它是流量检测里区分「扫描」和「真利用」的关键。</p>
+<h3 id="7-2-两段式-stager：不落盘、每请求换载荷"><a href="#7-2-两段式-stager：不落盘、每请求换载荷" class="headerlink" title="7.2 两段式 stager：不落盘、每请求换载荷"></a>7.2 两段式 stager：不落盘、每请求换载荷</h3><p>公开 PoC 是「一步到位」的版本，实际攻击比它多走一步：</p>
+<ol>
+<li>第一段请求把引导源码和编译参数塞进 <code>HttpRuntime.Cache</code>；</li>
+<li>第二段请求取出来，用 <code>GenerateInMemory=true</code> 编译，再实例化真正的载荷。</li>
+</ol>
+<p>好处是<strong>不落盘</strong>，而且每个请求都能换一个载荷。对防守方来说，这意味着「找 webshell 文件」可能找不到——得看进程行为、看编译事件、看内存与缓存。</p>
+<p>审慎地说，两段式 stager 在这里是「公开研究与在野遥测共同指向的利用形态」，不同团伙的具体实现可能有差异。但「无文件、按请求编译」这个方向，在端点遥测里是能对上号的。</p>
+<h2 id="八、武器化速度：从「扫描为主」到-24-小时全流程"><a href="#八、武器化速度：从「扫描为主」到-24-小时全流程" class="headerlink" title="八、武器化速度：从「扫描为主」到 24 小时全流程"></a>八、武器化速度：从「扫描为主」到 24 小时全流程</h2><p>事件早期，部分通报的判断是「自动化侦察为主、后续动作有限」。后来多家厂商的实时遥测把结论修正了：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>攻击者在做什么</th>
+<th>观察到的载体 &#x2F; 痕迹</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. 探测</td>
+<td>大量 GET 请求验证漏洞存在</td>
+<td>特征路径、带标记的 URL、无 UA 或异常 UA</td>
+</tr>
+<tr>
+<td>2. 落地 WebShell</td>
+<td>写入 <code>default.aspx</code> 一句话 WebShell</td>
+<td>常见通过 <code>X-Cmd</code> 请求头传命令、<code>WScript.Shell</code> 执行</td>
+</tr>
+<tr>
+<td>3. 提权</td>
+<td>拉 <code>GodPotato</code> 提权至 <code>SYSTEM</code></td>
+<td>工具落地、命名管道 &#x2F; 令牌相关行为</td>
+</tr>
+<tr>
+<td>4. 持久化</td>
+<td>后门管理员账号（遥测中出现 <code>svc_iis</code> 一类命名）、内存 RAT</td>
+<td>账号创建事件、<code>C:\Users\Public\updater.exe</code>、<code>Public/Temp</code> 下伪装的 <code>svchost.exe</code></td>
+</tr>
+<tr>
+<td>5. 凭据收割</td>
+<td>翻找云 AK&#x2F;SK、数据库连接串、私钥</td>
+<td><code>findstr</code> 批量扫描站点目录</td>
+</tr>
+<tr>
+<td>6. 密钥窃取</td>
+<td>读 <code>web.config</code> 里的 ASP.NET machineKey</td>
+<td>与 HTTP.sys 漏洞（iis2bleed）也可能相关；补丁后仍可用偷来的密钥伪造 ViewState</td>
+</tr>
+<tr>
+<td>7. 变现</td>
+<td>投放 Mallox 勒索软件、XMRig 挖矿、僵尸网络客户端</td>
+<td>加密器、矿池连接、C2 流量</td>
+</tr>
+<tr>
+<td>8. 自动化</td>
+<td>疑似 AI 驱动的自动化渗透框架（ARTEX-FLEET）参与部署</td>
+<td>行为节拍高度一致、规模大、迭代快</td>
+</tr>
+</tbody></table>
+<p>关于 <strong>ARTEX-FLEET</strong>：据报道，ARTEX 最初是 2026 年年中在 GitHub 发布的开源 Go 语言自动化渗透测试框架，用大模型子代理规划、编写、执行并迭代攻击动作；因遭滥用而下架，微软与 FBI 在 2026 年 11 月发布过预警。这次遥测里捕获的集群行为与它高度吻合。这是「AI 辅助进攻」从概念走进实战遥测的一个样本：攻击者的成本被压缩，速度被拉高。</p>
+<p>关于 <strong>machineKey</strong>：它用于 ASP.NET 的 ViewState 签名 &#x2F; 加密、表单认证票据等。读到了 key，攻击者可以伪造 ViewState 重新获得代码执行——<strong>也就是说，单靠补丁不解决「密钥已经被偷」这件事。</strong> 怀疑失陷的主机必须重新生成 machineKey。</p>
+<p>还有一条容易被忽略的因果：多家分析都强调，<strong>云 WAF 只能缓解，不能替代补丁</strong>。原因有四类盲区：</p>
+<table>
+<thead>
+<tr>
+<th>盲区</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>编码解析差异</td>
+<td>WAF 与 IIS 对同一字符的解码次序 &#x2F; 规范化结果未必一致，存在绕过空间</td>
+</tr>
+<tr>
+<td>源站直连</td>
+<td>知道源站 IP 就能绕过 CDN &#x2F; 云 WAF</td>
+</tr>
+<tr>
+<td>内网横向</td>
+<td>证明是「内网也在跑 IIS」，从内网攻击不带 WAF 流量</td>
+</tr>
+<tr>
+<td>后门残留</td>
+<td>已经落盘的 WebShell、后门账号、被偷的 machineKey，补丁管不了</td>
+</tr>
+</tbody></table>
+<h2 id="九、检测：把「w3wp-调-vbc」当成一条高价值信号"><a href="#九、检测：把「w3wp-调-vbc」当成一条高价值信号" class="headerlink" title="九、检测：把「w3wp 调 vbc」当成一条高价值信号"></a>九、检测：把「w3wp 调 vbc」当成一条高价值信号</h2><p>这个漏洞的利用在主机侧有一个非常朴素的强特征：<strong><code>w3wp.exe</code> 派生 <code>vbc.exe</code>，并且编译的是 WinSxS 里的页面。</strong> 正常业务里当然也会有运行时编译，但「读 WinSxS 下的 <code>aspnet_webadmin\default.aspx</code> → 生成 <code>.vb</code> → 编译」这条组合是异常度极高的。</p>
+<h3 id="9-1-IIS-日志-HTTPERR-层"><a href="#9-1-IIS-日志-HTTPERR-层" class="headerlink" title="9.1 IIS 日志 &#x2F; HTTPERR 层"></a>9.1 IIS 日志 &#x2F; HTTPERR 层</h3><p>先说清楚：默认 IIS 日志（W3C 扩展格式）里 <code>cs-uri-stem</code> 往往只记录到路径、不含查询串，且部分攻击内容在查询串里，所以<strong>不要只看 IIS 日志</strong>，要结合 HTTPERR、WAF 日志与全流量。</p>
+<table>
+<thead>
+<tr>
+<th>特征</th>
+<th>具体形态</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>无 Cookie 会话令牌</td>
+<td>路径以 <code>/(X(</code> 开头</td>
+<td>触发 <code>aspnet_filter.dll</code></td>
+</tr>
+<tr>
+<td>编码弯引号</td>
+<td><code>%E2%80%9D</code>、<code>%E2%80%9C</code>（以及小写十六进制变体）</td>
+<td>U+201C &#x2F; U+201D</td>
+</tr>
+<tr>
+<td>编码行分隔符</td>
+<td><code>%E2%80%A8</code>、<code>%E2%80%A9</code></td>
+<td>U+2028 &#x2F; U+2029</td>
+</tr>
+<tr>
+<td>多连点段</td>
+<td><code>/.../.../</code> 连续出现</td>
+<td>旧式路径穿越</td>
+</tr>
+<tr>
+<td>超长路径</td>
+<td>路径长度 250+ 字符且带大量重复填充</td>
+<td>绕过 259 字符校验</td>
+</tr>
+<tr>
+<td>指向 WinSxS</td>
+<td>路径含 <code>WinSxS</code> 与 <code>aspnet_webadmin</code></td>
+<td>载体页</td>
+</tr>
+<tr>
+<td>固定目录片段</td>
+<td><code>b03f5f7f11d50a3a</code></td>
+<td>aspnet_webadmin 的程序集标识片段</td>
+</tr>
+<tr>
+<td>状态码组合</td>
+<td>同一秒 &#x2F; 相邻时间出现「404 后跟 200」、或大量 500 伴随后续 200</td>
+<td>缓存与标记行为</td>
+</tr>
+<tr>
+<td>同秒同载荷连发</td>
+<td>路径尾部仅差几个字符的多个请求</td>
+<td>绕过「同 URL 只编译一次」</td>
+</tr>
+<tr>
+<td>缺少 UA</td>
+<td>空 User-Agent 的载荷请求</td>
+<td>常见自动化特征</td>
+</tr>
+<tr>
+<td>异常查询串</td>
+<td>路径中出现 <code>?</code> 后又带 <code>\..\</code> 形态</td>
+<td>Gadget B 走私结构</td>
+</tr>
+</tbody></table>
+<p>一条思路性的检索式（示意，字段名以你的日志平台为准）：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"># 概念检索式，非某家产品语法</span><br><span class="line">path CONTAINS (&quot;%E2%80%9D&quot; OR &quot;%E2%80%9C&quot; OR &quot;%E2%80%A8&quot; OR &quot;%E2%80%A9&quot;)</span><br><span class="line">OR path CONTAINS &quot;/.../.../&quot;</span><br><span class="line">OR path CONTAINS (&quot;WinSxS&quot; AND &quot;aspnet_webadmin&quot;)</span><br></pre></td></tr></table></figure>
+
+<h3 id="9-2-主机侧：进程谱系与文件落地"><a href="#9-2-主机侧：进程谱系与文件落地" class="headerlink" title="9.2 主机侧：进程谱系与文件落地"></a>9.2 主机侧：进程谱系与文件落地</h3><table>
+<thead>
+<tr>
+<th>观察点</th>
+<th>正常情况</th>
+<th>异常信号</th>
+<th>采集方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>w3wp.exe</code> 子进程</td>
+<td>极少派生 <code>vbc.exe</code> &#x2F; <code>csc.exe</code>；首次编译后缓存</td>
+<td><code>w3wp.exe → vbc.exe</code> 高频出现</td>
+<td>EDR &#x2F; Sysmon 事件 1 &#x2F; 4688</td>
+</tr>
+<tr>
+<td>编译器进程命令行</td>
+<td>无或业务相关</td>
+<td>命令行中出现 <code>Temporary ASP.NET Files</code>、随机命名 <code>App_Web_*.dll</code></td>
+<td>进程审计 &#x2F; EDR</td>
+</tr>
+<tr>
+<td>读取载体页</td>
+<td>几乎不读 WinSxS 的 <code>aspnet_webadmin\default.aspx</code></td>
+<td><code>w3wp.exe</code> 读该文件</td>
+<td>4663（需配 SACL）&#x2F; Sysmon 事件 11 类似行为</td>
+</tr>
+<tr>
+<td>编译产物</td>
+<td>正常的 <code>App_Web_*.dll</code></td>
+<td>出现带随机后缀的新 dll、时间与请求对应</td>
+<td>文件审计</td>
+</tr>
+<tr>
+<td>临时 stdout &#x2F; stderr</td>
+<td>一般无</td>
+<td><code>%TEMP%</code> 下出现 <code>o</code> &#x2F; <code>e</code> 类临时文件（PoC 习惯用 <code>%TEMP%\o</code> 存输出）</td>
+<td>文件审计 &#x2F; EDR</td>
+</tr>
+<tr>
+<td>探针残留</td>
+<td>无</td>
+<td><code>zz_probe.txt</code> 一类文件名</td>
+<td>文件扫描</td>
+</tr>
+<tr>
+<td>Web 根目录</td>
+<td>既有站点文件</td>
+<td>新增 <code>default.aspx</code>、异常 <code>.aspx</code>、短小一句话壳</td>
+<td>WebShell 扫描 + 文件完整性</td>
+</tr>
+<tr>
+<td>进程伪装</td>
+<td>无</td>
+<td><code>C:\Users\Public\updater.exe</code>、<code>Public\Temp\svchost.exe</code></td>
+<td>EDR</td>
+</tr>
+<tr>
+<td>账号</td>
+<td>无异常管理员</td>
+<td>新建后门管理员（如 <code>svc_iis</code> 命名）</td>
+<td>本地用户 &#x2F; 事件 4720 &#x2F; 4732</td>
+</tr>
+<tr>
+<td>凭据翻找</td>
+<td>无</td>
+<td><code>findstr</code> 扫站点目录找 <code>password</code>、<code>AKID</code>、<code>AccessKey</code></td>
+<td>进程命令行</td>
+</tr>
+<tr>
+<td>提权工具</td>
+<td>无</td>
+<td><code>GodPotato</code> 落地或等价行为</td>
+<td>EDR &#x2F; 文件扫描</td>
+</tr>
+<tr>
+<td>加密 &#x2F; 挖矿</td>
+<td>无</td>
+<td>Mallox 相关扩展名、XMRig 矿池连接</td>
+<td>EDR &#x2F; 网络</td>
+</tr>
+</tbody></table>
+<p>一个用 PowerShell 做的快速「有没有后门账号」检查（只读查询，不改系统）：</p>
+<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 列出本地管理员组成员（关注陌生账号）</span></span><br><span class="line"><span class="built_in">Get-LocalGroupMember</span> <span class="literal">-Group</span> <span class="string">&quot;Administrators&quot;</span> | <span class="built_in">Select-Object</span> Name, ObjectClass</span><br><span class="line"></span><br><span class="line"><span class="comment"># 列出最近 30 天创建的本地用户</span></span><br><span class="line"><span class="built_in">Get-LocalUser</span> | <span class="built_in">Where-Object</span> &#123; <span class="variable">$_</span>.Created <span class="operator">-gt</span> (<span class="built_in">Get-Date</span>).AddDays(<span class="literal">-30</span>) &#125; |</span><br><span class="line">  <span class="built_in">Select-Object</span> Name, Enabled, Created, LastLogon</span><br><span class="line"></span><br><span class="line"><span class="comment"># 检查 IIS 站点目录里最近 30 天新增/修改的可执行页</span></span><br><span class="line"><span class="built_in">Get-ChildItem</span> <span class="literal">-Path</span> <span class="string">&quot;C:\inetpub\wwwroot&quot;</span> <span class="literal">-Include</span> *.aspx,*.asmx,*.ashx,*.asmx <span class="literal">-Recurse</span> <span class="literal">-ErrorAction</span> SilentlyContinue |</span><br><span class="line">  <span class="built_in">Where-Object</span> &#123; <span class="variable">$_</span>.LastWriteTime <span class="operator">-gt</span> (<span class="built_in">Get-Date</span>).AddDays(<span class="literal">-30</span>) &#125; |</span><br><span class="line">  <span class="built_in">Select-Object</span> FullName, Length, LastWriteTime</span><br></pre></td></tr></table></figure>
+
+<p>注意：上面都是排查用的读操作。若确认失陷，先按应急流程保全证据、隔离主机，不要先手动删文件导致证据灭失。</p>
+<h2 id="十、修复与缓解：P0-P1-P2"><a href="#十、修复与缓解：P0-P1-P2" class="headerlink" title="十、修复与缓解：P0 &#x2F; P1 &#x2F; P2"></a>十、修复与缓解：P0 &#x2F; P1 &#x2F; P2</h2><table>
+<thead>
+<tr>
+<th>优先级</th>
+<th>动作</th>
+<th>具体内容</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P0</td>
+<td>装 .NET Framework 安全更新</td>
+<td>按系统版本安装 2026-12-08 更新；公开分析整理的 KB 对应（Server 2016：KB5134786 &#x2F; KB5137295；Server 2019：KB5137289 &#x2F; KB5137290；Server 2022：KB5137284 &#x2F; KB5137287；Server 2025 与 Win11 24H2&#x2F;25H2：KB5137282；Win10 21H2&#x2F;22H2：KB5137285 &#x2F; KB5137288）</td>
+<td>务必以微软 MSRC 与 Windows 更新目录的当前条目为准，KB 号可能随修订变化</td>
+</tr>
+<tr>
+<td>P0</td>
+<td>同步装 Windows 12 月累积更新 + 12-10 带外更新</td>
+<td>覆盖 CVE-2026-105519 与 CVE-2026-145705 等</td>
+<td>三个补丁缺一不可</td>
+</tr>
+<tr>
+<td>P0</td>
+<td><strong>整机重启</strong></td>
+<td>重启服务器，不是只回收应用池、不是只重启 IIS</td>
+<td>被替换的运行时文件需重启才彻底生效</td>
+</tr>
+<tr>
+<td>P0</td>
+<td>确认版本</td>
+<td>对照修复版本号（.NET 3.5 与 4.x 各自版本线）复核</td>
+<td>只看「更新历史里有 12 月补丁」不够</td>
+</tr>
+<tr>
+<td>P0</td>
+<td>公网暴露面收敛</td>
+<td>边界上临时限制访问 ASP.NET 应用的来源；不需要的 IIS 服务停掉</td>
+<td>60 分钟级别的止血</td>
+</tr>
+<tr>
+<td>P0</td>
+<td>无法打补丁的 Server 2012 &#x2F; 2012 R2</td>
+<td>断公网 &#x2F; 隔离 &#x2F; 迁移；或临时采用第三方缓解</td>
+<td>微软官方列表未覆盖，需自查</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>排查是否曾被利用</td>
+<td>按第九节查 HTTP 访问日志、编译事件、后门账号、WebShell、异常进程</td>
+<td>补丁前有暴露窗口的机器都要查</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>轮换 machineKey</td>
+<td>重新生成 <code>web.config</code> &#x2F; <code>machine.config</code> 中的 <code>validationKey</code> 与 <code>decryptionKey</code></td>
+<td>已泄露的 key 在补丁后仍有效</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>轮换应用与云凭据</td>
+<td>应用池账号、数据库连接串、API Key、云 AK&#x2F;SK、CI 部署密钥</td>
+<td>root &#x2F; SYSTEM 权限可读到一切</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>移除后门与持久化</td>
+<td>删除 WebShell、后门账号、计划任务、异常文件</td>
+<td>不确定时重建比清理更可靠</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>域控上去掉 IIS 角色</td>
+<td>把 IIS 从域控制器移除；剥离应用池身份的本地管理员权限</td>
+<td>降低横向影响</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>关闭无 Cookie 会话</td>
+<td><code>sessionState cookieless=&quot;false&quot;</code>（如业务允许）</td>
+<td>去掉 Gadget B 的前提</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>移除旧式路径处理开关</td>
+<td>检查并移除 <code>Switch.System.IO.UseLegacyPathHandling</code>；目标框架 ≥ 4.6.2</td>
+<td>扎紧 A-1</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>预编译发布</td>
+<td>关键站点改为预编译部署，减少运行时编译依赖</td>
+<td>消除「编译请求路径」这一环</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>最小权限应用池</td>
+<td>禁止应用池账号为本地管理员；启用应用池隔离</td>
+<td>压缩 RCE 后权限</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>WAF 规则加一层</td>
+<td>拦截编码弯引号、U+2028、<code>/.../</code> 多连点、WinSxS &#x2F; aspnet_webadmin 路径</td>
+<td>过渡手段，不可替代补丁</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>第三方缓解（2012 R2）</td>
+<td>对载体页加拒绝 ACE（IIS_IUSRS &#x2F; NETWORK SERVICE）、IIS Request Filtering 拒绝序列、自定义 <code>IHttpModule</code> 扫描原始 URL</td>
+<td>第三方方案，需测试兼容性</td>
+</tr>
+</tbody></table>
+<p><strong>「重启」这一条值得单独放大。</strong> 补丁装完，如果只做了 <code>iisreset</code> 或回收应用池，被替换的 <code>System.Web</code> 相关运行时文件可能还没被换进进程；下次请求仍旧跑在旧代码上。很多「我明明打了补丁怎么还被打」的案例，卡在这一步。</p>
+<h2 id="十一、一个反直觉的结尾：URL-是数据，代码是代码，中间不该有捷径"><a href="#十一、一个反直觉的结尾：URL-是数据，代码是代码，中间不该有捷径" class="headerlink" title="十一、一个反直觉的结尾：URL 是数据，代码是代码，中间不该有捷径"></a>十一、一个反直觉的结尾：URL 是数据，代码是代码，中间不该有捷径</h2><p>NemesIIS 让人不舒服的地方，不在于它有多复杂——四层缺陷拆开看，每一层都像「小毛病」：旧版本里对 <code>...</code> 的宽容、一个长度超过 259 就退化的弱检查、一个 <code>?</code> 之后没回退的指针、一行忘了转义的 <code>#ExternalSource</code>。<strong>没有一个是堆溢出，没有一个是 UAF，没有一个是「高深的内存破坏」。</strong></p>
+<p>真正刺眼的，是这条链从头到尾都在做同一件事：<strong>把用户的输入，从「数据」搬到「代码」那边去。</strong> URL 里的路径，先被当成文件系统路径，再被当成调试指令里的字符串，最后被当成 VB.NET 源码的一部分——每一次「身份转换」都是合法的设计（运行时确实需要把文件路径告诉编译器），但每一次转换都没有人重新确认：这段内容现在的身份是什么？它还能不能包含语法？</p>
+<p>另一个值得写进备忘的，是时间尺度。从补丁发布到在野利用、到 KEV、到勒索软件，被封在 72 小时里；而 ARTEX-FLEET 这类用大模型驱动攻击流程的工具，把「发现—验证—投递—迭代」的循环压到了机器速度。<strong>当进攻侧的迭代周期从「周」变成「小时」，防守侧唯一还能跑赢的，不是更勤快地看告警，而是把「需要重启的补丁」排出优先级、把「已落盘的代码」当成独立的风险、把「密钥已经泄露」当成补丁关不掉的事实。</strong></p>
+<p>最后送给每一个还开着经典 ASP.NET 的人三句话：</p>
+<blockquote>
+<p>一轮 Windows 更新不等于 .NET 更新；<br>一个 500 响应不等于攻击没成功；<br>一次补丁不等于系统干净。</p>
+</blockquote>
+<h2 id="主要公开来源"><a href="#主要公开来源" class="headerlink" title="主要公开来源"></a>主要公开来源</h2><ul>
+<li>Microsoft MSRC：CVE-2026-142748 更新指南与 2026 年 12 月 .NET Framework 累积更新；CVE-2026-105519、CVE-2026-145705 安全更新</li>
+<li>Searchlight Cyber 研究文章（NemesIIS 技术分析，Adam Kues）；VulnCheck 根因分析（CVE-2026-142748）</li>
+<li>CISA KEV 目录（CVE-2026-142748 条目）</li>
+<li>腾讯云安全、新华三盾山实验室、国家网络安全通报中心等公开风险公告（用于核对其影响范围、修复版本与缓解建议）</li>
+<li>白泽安全实验室《微软 IIS 漏洞遭闪电式武器化利用，从补丁发布到全网沦陷仅间隔数小时》（安全内参转载）</li>
+<li>阿里云开发者社区《9.8 分 IIS 远程代码执行漏洞（CVE-2026-142748）已遭大规模利用：为什么套了云 WAF 不打补丁照样被打穿》</li>
+<li>公开 PoC 仓库（<code>cobrastrike62/cve-2026-142748-nemesiis</code> 等）及其 README 中对三种注入技术、利用前提与故障排查的说明</li>
+<li>深度分析文章《深度分析 CVE-2026-142748（NemesIIS）：一条 URL 怎么被编译成代码》（用于交叉核对四层缺陷链与检测特征）</li>
+<li>Windows Server 2012 R2 第三方缓解方案公开仓库（ACL + Request Filtering + IHttpModule 三层缓解）</li>
+</ul>
+<hr>
+<blockquote>
+<p><strong>免责声明</strong>：本文仅用于授权环境下的安全研究、漏洞机理分析与防御建设。文中讨论的是公开披露中的漏洞链结构、检测特征与修复措施，不提供可直接用于攻击真实目标的完整请求或利用代码；所示日志检索式、PowerShell 查询均为说明性示意，不构成对特定环境的操作承诺。未经授权对信息系统进行扫描、测试或入侵属违法行为，请仅在你拥有明确书面授权的资产与隔离环境中开展研究。</p>
+</blockquote>
+
+  </div>
+
+  <footer class="article-reactions">
+    <div class="reaction-group">
+      <button type="button" class="reaction reaction--comment" aria-label="跳转到评论区" data-action="scroll-to-comments">
+        
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-message-circle"></use></svg>
+
+      </button>
+      <span class="reaction-label">评论</span>
+      
+    </div>
+    <div class="reaction-group reaction-group--right">
+      
+      <button type="button" class="reaction reaction--share" aria-label="分享" data-action="share">
+        
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-share-2 flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-share-2"></use></svg>
+
+      </button>
+      <span class="reaction-label">分享</span>
+    </div>
+  </footer>
+
+  
+
+
+  <nav class="article-actions">
+    
+      <span class="article-action article-action--prev is-disabled" aria-disabled="true">
+        
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-arrow-left"></use></svg>
+
+        <span class="action-label">上一篇</span>
+        <span class="action-title">没有更早的文章了</span>
+      </span>
+    
+    
+      <a class="article-action article-action--next" href="/2026/12/30/20261230/2026123002/">
+        <span class="action-label">下一篇</span>
+        <span class="action-title">我没登录，只开了条匿名 svcctl 管道：Samba 的 8 KiB 堆泄露，读出了域控机器密码</span>
+        
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-arrow-right"></use></svg>
+
+      </a>
+    
+  </nav>
+</article>
+</div>
+
+<button type="button" class="back-to-top" data-action="scroll-to-top" aria-label="返回顶部" hidden>
+  
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-arrow-up"></use></svg>
+
+</button>
+
+
+  <section class="related-paper">
+    <header class="related-paper__head">
+      <h2>
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-link"></use></svg>
+相关文章</h2>
+      <a class="related-paper__more" href="/archives/">
+        <span>查看更多</span>
+        
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-arrow-right"></use></svg>
+
+      </a>
+    </header>
+    <div class="related-paper__grid">
+      
+        <a class="related-card" href="/2026/08/28/20260828/2026082804/">
+          <span class="related-card__thumb">
+            
+<div class="paper-thumb paper-thumb-0 paper-thumb--cover">
+  
+    <img class="paper-thumb__img" src="/../../images/20260828/2026082804-ransomware-ir-cover.png" alt="勒索软件应急响应实战指南：从 WannaCry 到 JADEPUFFER 的 9 年进化与 NIST 四阶段框架" loading="lazy" referrerpolicy="no-referrer">
+  
+</div>
+
+          </span>
+          <span class="related-card__body">
+            <strong class="related-card__title">勒索软件应急响应实战指南：从 WannaCry 到 JADEPUFFER 的 9 年进化与 NIST 四阶段框架</strong>
+            <em class="related-card__date">2026-08-28</em>
+          </span>
+        </a>
+      
+        <a class="related-card" href="/2026/11/10/20261110/2026111007/">
+          <span class="related-card__thumb">
+            
+<div class="paper-thumb paper-thumb-1 paper-thumb--cover">
+  
+    <img class="paper-thumb__img" src="/../../images/20261110/2026111007-cover.png" alt="翻日志不叫威胁狩猎：假设驱动、数据模型，以及「什么都没猎到」为什么也算结果" loading="lazy" referrerpolicy="no-referrer">
+  
+</div>
+
+          </span>
+          <span class="related-card__body">
+            <strong class="related-card__title">翻日志不叫威胁狩猎：假设驱动、数据模型，以及「什么都没猎到」为什么也算结果</strong>
+            <em class="related-card__date">2026-11-10</em>
+          </span>
+        </a>
+      
+        <a class="related-card" href="/2026/09/18/20260918/2026091803/">
+          <span class="related-card__thumb">
+            
+<div class="paper-thumb paper-thumb-2 paper-thumb--cover">
+  
+    <img class="paper-thumb__img" src="/../../images/20260918/2026091803-anthropic-report-cover.png" alt="10 台云主机 + 一个大模型 = 180 万款 App 的密钥被扒光：Anthropic 154 页报告里的 AI 攻击流水线" loading="lazy" referrerpolicy="no-referrer">
+  
+</div>
+
+          </span>
+          <span class="related-card__body">
+            <strong class="related-card__title">10 台云主机 + 一个大模型 = 180 万款 App 的密钥被扒光：Anthropic 154 页报告里的 AI 攻击流水线</strong>
+            <em class="related-card__date">2026-09-18</em>
+          </span>
+        </a>
+      
+        <a class="related-card" href="/2026/12/30/20261230/2026123002/">
+          <span class="related-card__thumb">
+            
+<div class="paper-thumb paper-thumb-0 paper-thumb--cover">
+  
+    <img class="paper-thumb__img" src="/../../images/20261230/2026123002-cover.png" alt="我没登录，只开了条匿名 svcctl 管道：Samba 的 8 KiB 堆泄露，读出了域控机器密码" loading="lazy" referrerpolicy="no-referrer">
+  
+</div>
+
+          </span>
+          <span class="related-card__body">
+            <strong class="related-card__title">我没登录，只开了条匿名 svcctl 管道：Samba 的 8 KiB 堆泄露，读出了域控机器密码</strong>
+            <em class="related-card__date">2026-12-30</em>
+          </span>
+        </a>
+      
+    </div>
+  </section>
+
+
+      
+
+<section class="comments-section" aria-label="评论">
+  <header class="comments-section__head">
+    <h2>
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-message-circle"></use></svg>
+评论</h2>
+  </header>
+  <div id="tcomment"></div>
+</section>
+<script>
+window.addEventListener('load', function () {
+  if (typeof twikoo === 'undefined') return;
+  twikoo.init({
+    envId: "https://twikooserver-eta.vercel.app",
+    el: '#tcomment'
+  });
+});
+</script>
+
+
+    </section>
+    
+  </main>
+
+  <div class="sidebar-backdrop js-sidebar-close" aria-hidden="true"></div>
+
+  
+<footer class="site-footer">
+  <span class="site-footer__left">© 2026 By ZapcoMan</span>
+  
+    <span class="site-footer__right">
+      
+        <span class="site-footer__row"><span class="site-footer__powered-prefix">Powered by Theme</span> <a href="https://github.com/Homulilly/hexo-theme-flatpaper" target="_blank" rel="noopener">FlatPaper</a></span>
+      
+    </span>
+  
+</footer>
+
+  
+<div class="search-panel" aria-hidden="true" data-index-url="/flatpaper-search.json">
+  <div class="search-backdrop js-search-close"></div>
+  <section class="search-dialog" role="dialog" aria-modal="true" aria-label="搜索文章">
+    <span class="tape tape--top-left" aria-hidden="true"></span>
+    <header class="search-head">
+      <h2><span class="green-dot"></span>搜索文章</h2>
+      <button class="icon-button js-search-close" type="button" aria-label="关闭搜索">
+        
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-x"></use></svg>
+
+      </button>
+    </header>
+    <label class="search-field">
+      
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-search"></use></svg>
+
+      <input id="flatpaper-search" class="search-input" type="search" placeholder="输入关键词，按 Esc 关闭" autocomplete="off">
+    </label>
+    <div class="search-results" data-empty="输入关键词后显示匹配的文章">
+      <p class="search-empty">输入关键词后显示匹配的文章</p>
+    </div>
+  </section>
+</div>
+
+  <script>
+  window.FLATPAPER_I18N = {"language":"zh-CN","common.posts":"文章","common.categories":"分类","common.tags":"标签","common.comments":"评论","common.share":"分享","common.copied":"已复制","common.page":"页面","common.archive":"归档","common.post_list":"文章列表","common.search_posts":"搜索文章","common.random_posts":"随机文章","common.reward":"赞赏","common.view_all":"查看全部","pagination.prev":"上一页","pagination.next":"下一页","pagination.post_pager":"文章分页","pagination.archive_pager":"归档分页","index.featured":"精选文章","index.pinned":"置顶","index.read_more":"阅读全文","index.previous_slide":"上一张","index.next_slide":"下一张","index.carousel_pagination":"轮播页码","index.carousel_slide":"第 %d 张","index.latest_posts":"最新文章","index.empty_posts":"还没有文章。创建第一篇文章后，这里会显示最新内容。","archive.title":"归档","archive.post_list":"文章列表","taxonomy.category_count":"%d 篇","taxonomy.empty_categories":"暂时还没有分类。","taxonomy.empty_tags":"暂时还没有标签。","links.label":"友链","links.title":"友情链接","links.empty_data":"暂未加载到友链数据。请确认 source/_data/links.yml 存在并已 hexo clean。","links.rss_label":"%s 的 RSS","friends_feed.label":"朋友圈","friends_feed.title":"友链朋友圈","friends_feed.loading":"正在加载友链动态…","friends_feed.missing_url":"暂未配置 all.json 地址。","friends_feed.load_failed":"友链动态加载失败，请稍后再试。","friends_feed.empty":"暂时没有抓取到友链文章。","friends_feed.load_more":"加载更多","friends_feed.updated_at":"更新于 %s","friends_feed.friend_count":"%d 位友邻","friends_feed.active_count":"%d 位活跃","friends_feed.article_count":"%d 篇文章","friends_feed.unknown_author":"未知站点","friends_feed.date_unknown":"时间未知","post.scroll_to_comments":"跳转到评论区","post.previous":"上一篇","post.next":"下一篇","post.no_previous":"没有更早的文章了","post.no_next":"已经是最新的一篇","post.back_to_top":"返回顶部","post.related_posts":"相关文章","post.view_more":"查看更多","not_found.label":"页面走丢了","not_found.title":"找不到这个页面","not_found.text":"这个地址可能已经移动、删除，或者从未存在。","not_found.home":"返回首页","not_found.search":"搜索文章","search.placeholder":"输入关键词，按 Esc 关闭","search.empty":"输入关键词后显示匹配的文章","search.loading":"正在加载搜索索引…","search.load_failed":"搜索索引加载失败，请重新打开搜索重试","search.no_result":"没有找到与 \"%s\" 相关的文章","search.close":"关闭搜索","code.copy":"复制代码","code.collapse":"折叠代码","code.expand":"展开代码","heading.anchor":"链接到此节: %s","head.tag":"标签：%s","head.category":"分类：%s","head.archive":"归档","head.archive_with_date":"归档：%s","head.page_number":"第 %d 页","navigation.primary":"主导航","navigation.mobile":"移动端导航","navigation.brand_home":"FlatPaper 首页","navigation.brand_menu":"打开站点导航","navigation.open_sidebar":"打开侧边栏","navigation.close_sidebar":"关闭侧边栏","navigation.sidebar":"侧边栏","navigation.sidebar_tools":"侧边栏工具","navigation.site_links":"站点链接","navigation.site_info":"站点信息","colors.choose_theme_color":"选择主题色","colors.theme_color":"主题色","colors.toggle_color_mode":"切换颜色模式","colors.green":"绿色","colors.purple":"紫色","colors.pink":"粉色","colors.sakura":"樱花粉","colors.blue":"蓝色","colors.orange":"橙色","colors.black":"黑色","profile.default_bio":"热爱生活，热爱代码，喜欢分享技术与生活中的点滴。","welcome.cta":"开始阅读","welcome.title":"欢迎来到 FlatPaper","welcome.text":"一个专注于内容与阅读体验的博客主题。","home_hero.label":"首页开屏","home_hero.enter":"开始阅读","home_hero.note":"今日","home_hero.default_subtitle":"日常记录","home_hero.nav_links":"开屏导航","home_hero.profile_links":"个人链接","home_hero.tools":"开屏工具","home_hero.shuffle_stickers":"打乱贴纸位置","home_hero.link":"链接","home_hero.sticker_image":"贴纸图片","home_hero.visit_confirm":"要访问 %s 吗？","home_hero.visit":"访问","home_hero.cancel":"取消","toc.title":"文章目录","toc.empty":"目录会根据文章标题自动生成。","toc.expand_all":"展开全部目录","toc.collapse_all":"收起全部目录","sidebar.hot_tags":"热门标签","sidebar.latest_posts":"最新文章"};
+  </script>
+  
+<script src="/js/main.js"></script>
+
+  
+</body>
+</html>

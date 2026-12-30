@@ -34,7 +34,7 @@
 
 <link rel="icon" href="https://avatars.githubusercontent.com/u/66863012?s=400&amp;u=12653af0def352c0458bfcf15b96cfa21fcaf518&amp;v=4">
 
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"你们叫它「容器隔离」，我叫它「共享内核」：从 docker.sock 到 etcd，六步把一个 Pod 变成整个集群","name":"你们叫它「容器隔离」，我叫它「共享内核」：从 docker.sock 到 etcd，六步把一个 Pod 变成整个集群 | ZapcoMan's world","description":"虚拟机骗过硬件，容器只骗过进程。namespace 让进程看不见邻居，cgroup 让进程抢不到资源，但内核还是那一个内核——所谓「隔离」是内核借给你的，不是硬件给你的。借来的东西，只要找到一个没锁好的抽屉，就能还回去。 云原生安全里最贵的一个误解，是把容器当成小号虚拟机。一旦按这个心智模型做架构，你会默认「Pod 里出事了，影响范围就是这个 Pod」。而真...","url":"http://example.com/2026/11/09/20261109/2026110901/","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"ZapcoMan's world","url":"http://example.com/"},"image":["http://example.com/images/20261109/2026110901-cover.png"],"mainEntityOfPage":"http://example.com/2026/11/09/20261109/2026110901/","datePublished":"2026-11-09T01:40:00.000Z","dateModified":"2026-11-09T01:41:16.611Z","author":{"@type":"Person","name":"ZapcoMan"},"publisher":{"@type":"Organization","name":"ZapcoMan's world"},"keywords":"RBAC, 容器逃逸, Kubernetes, etcd, Pod Security, 云原生, 权限提升, kubelet"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"你们叫它「容器隔离」，我叫它「共享内核」：从 docker.sock 到 etcd，六步把一个 Pod 变成整个集群","name":"你们叫它「容器隔离」，我叫它「共享内核」：从 docker.sock 到 etcd，六步把一个 Pod 变成整个集群 | ZapcoMan's world","description":"虚拟机骗过硬件，容器只骗过进程。namespace 让进程看不见邻居，cgroup 让进程抢不到资源，但内核还是那一个内核——所谓「隔离」是内核借给你的，不是硬件给你的。借来的东西，只要找到一个没锁好的抽屉，就能还回去。 云原生安全里最贵的一个误解，是把容器当成小号虚拟机。一旦按这个心智模型做架构，你会默认「Pod 里出事了，影响范围就是这个 Pod」。而真...","url":"http://example.com/2026/11/09/20261109/2026110901/","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"ZapcoMan's world","url":"http://example.com/"},"image":["http://example.com/images/20261109/2026110901-cover.png"],"mainEntityOfPage":"http://example.com/2026/11/09/20261109/2026110901/","datePublished":"2026-11-09T01:40:00.000Z","dateModified":"2026-11-09T01:41:16.611Z","author":{"@type":"Person","name":"ZapcoMan"},"publisher":{"@type":"Organization","name":"ZapcoMan's world"},"keywords":"RBAC, 权限提升, 容器逃逸, Kubernetes, etcd, Pod Security, 云原生, kubelet"}</script>
 
 <script>
   (function () {
@@ -353,21 +353,21 @@
         
           
             <a class="site-info__item" href="/archives/">
-              <strong>192</strong>
+              <strong>195</strong>
               <span>文章</span>
             </a>
           
         
           
             <a class="site-info__item" href="/categories/">
-              <strong>60</strong>
+              <strong>61</strong>
               <span>分类</span>
             </a>
           
         
           
             <a class="site-info__item" href="/tags/">
-              <strong>643</strong>
+              <strong>664</strong>
               <span>标签</span>
             </a>
           
@@ -442,6 +442,27 @@
     <ul class="recent-list">
       
         <li>
+          <a class="recent-item" href="/2026/12/30/20261230/2026123003/">
+            <strong>我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe</strong>
+            <em>2026-12-30</em>
+          </a>
+        </li>
+      
+        <li>
+          <a class="recent-item" href="/2026/12/30/20261230/2026123002/">
+            <strong>我没登录，只开了条匿名 svcctl 管道：Samba 的 8 KiB 堆泄露，读出了域控机器密码</strong>
+            <em>2026-12-30</em>
+          </a>
+        </li>
+      
+        <li>
+          <a class="recent-item" href="/2026/12/30/20261230/2026123001/">
+            <strong>内核把 /bin/su 的只读页递给了我：Dirty Wrap 绕一圈 kTLS 环，八年老洞换一个 root</strong>
+            <em>2026-12-30</em>
+          </a>
+        </li>
+      
+        <li>
           <a class="recent-item" href="/2026/11/30/20261130/2026113003/">
             <strong>你的进程里住着别人的代码：Fragnesia、Node2Shell 与「组件到宿主」RCE 的通用套路——信任边界为什么总是画在库里</strong>
             <em>2026-11-30</em>
@@ -452,27 +473,6 @@
           <a class="recent-item" href="/2026/11/30/20261130/2026113002/">
             <strong>开个 Guest 分享图表，监控平台自己变成了被监控的对象：Cacti 未授权 RCE 拆解——从 LIMIT 注入到 poller_item 污染</strong>
             <em>2026-11-30</em>
-          </a>
-        </li>
-      
-        <li>
-          <a class="recent-item" href="/2026/11/30/20261130/2026113001/">
-            <strong>没有一个单独算严重，串起来就是管理员会话：GeoServer 五连漏洞链拆解——从 WFS 报错泄露一路打到 JDBC 反序列化</strong>
-            <em>2026-11-30</em>
-          </a>
-        </li>
-      
-        <li>
-          <a class="recent-item" href="/2026/11/16/20261116/2026111601/">
-            <strong>社会工程学笔记（一）</strong>
-            <em>2026-11-16</em>
-          </a>
-        </li>
-      
-        <li>
-          <a class="recent-item" href="/2026/11/10/20261110/2026111007/">
-            <strong>翻日志不叫威胁狩猎：假设驱动、数据模型，以及「什么都没猎到」为什么也算结果</strong>
-            <em>2026-11-10</em>
           </a>
         </li>
       
@@ -513,7 +513,7 @@
           
 <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-tag flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-tag"></use></svg>
 
-          <a class="meta-tag-link" href="/tags/RBAC/">#RBAC</a><a class="meta-tag-link" href="/tags/%E5%AE%B9%E5%99%A8%E9%80%83%E9%80%B8/">#容器逃逸</a><a class="meta-tag-link" href="/tags/Kubernetes/">#Kubernetes</a><a class="meta-tag-link" href="/tags/etcd/">#etcd</a><a class="meta-tag-link" href="/tags/Pod-Security/">#Pod Security</a><a class="meta-tag-link" href="/tags/%E4%BA%91%E5%8E%9F%E7%94%9F/">#云原生</a><a class="meta-tag-link" href="/tags/%E6%9D%83%E9%99%90%E6%8F%90%E5%8D%87/">#权限提升</a><a class="meta-tag-link" href="/tags/kubelet/">#kubelet</a>
+          <a class="meta-tag-link" href="/tags/RBAC/">#RBAC</a><a class="meta-tag-link" href="/tags/%E6%9D%83%E9%99%90%E6%8F%90%E5%8D%87/">#权限提升</a><a class="meta-tag-link" href="/tags/%E5%AE%B9%E5%99%A8%E9%80%83%E9%80%B8/">#容器逃逸</a><a class="meta-tag-link" href="/tags/Kubernetes/">#Kubernetes</a><a class="meta-tag-link" href="/tags/etcd/">#etcd</a><a class="meta-tag-link" href="/tags/Pod-Security/">#Pod Security</a><a class="meta-tag-link" href="/tags/%E4%BA%91%E5%8E%9F%E7%94%9F/">#云原生</a><a class="meta-tag-link" href="/tags/kubelet/">#kubelet</a>
         </span>
       
     </div>
@@ -1060,10 +1060,26 @@
     </header>
     <div class="related-paper__grid">
       
-        <a class="related-card" href="/2026/11/10/20261110/2026111001/">
+        <a class="related-card" href="/2026/12/30/20261230/2026123001/">
           <span class="related-card__thumb">
             
 <div class="paper-thumb paper-thumb-0 paper-thumb--cover">
+  
+    <img class="paper-thumb__img" src="/../../images/20261230/2026123001-cover.png" alt="内核把 /bin/su 的只读页递给了我：Dirty Wrap 绕一圈 kTLS 环，八年老洞换一个 root" loading="lazy" referrerpolicy="no-referrer">
+  
+</div>
+
+          </span>
+          <span class="related-card__body">
+            <strong class="related-card__title">内核把 /bin/su 的只读页递给了我：Dirty Wrap 绕一圈 kTLS 环，八年老洞换一个 root</strong>
+            <em class="related-card__date">2026-12-30</em>
+          </span>
+        </a>
+      
+        <a class="related-card" href="/2026/11/10/20261110/2026111001/">
+          <span class="related-card__thumb">
+            
+<div class="paper-thumb paper-thumb-1 paper-thumb--cover">
   
     <img class="paper-thumb__img" src="/../../images/20261110/2026111001-cover.png" alt="服务器没被打穿，管理员权限却自己长腿跑了：IMDS、角色信任策略与云上那条没有边界的权限链" loading="lazy" referrerpolicy="no-referrer">
   
@@ -1076,51 +1092,35 @@
           </span>
         </a>
       
-        <a class="related-card" href="/2026/11/30/20261130/2026113003/">
-          <span class="related-card__thumb">
-            
-<div class="paper-thumb paper-thumb-1 paper-thumb--cover">
-  
-    <img class="paper-thumb__img" src="/../../images/20261130/2026113003-cover.png" alt="你的进程里住着别人的代码：Fragnesia、Node2Shell 与「组件到宿主」RCE 的通用套路——信任边界为什么总是画在库里" loading="lazy" referrerpolicy="no-referrer">
-  
-</div>
-
-          </span>
-          <span class="related-card__body">
-            <strong class="related-card__title">你的进程里住着别人的代码：Fragnesia、Node2Shell 与「组件到宿主」RCE 的通用套路——信任边界为什么总是画在库里</strong>
-            <em class="related-card__date">2026-11-30</em>
-          </span>
-        </a>
-      
-        <a class="related-card" href="/2026/11/30/20261130/2026113002/">
+        <a class="related-card" href="/2026/12/30/20261230/2026123003/">
           <span class="related-card__thumb">
             
 <div class="paper-thumb paper-thumb-2 paper-thumb--cover">
   
-    <img class="paper-thumb__img" src="/../../images/20261130/2026113002-cover.png" alt="开个 Guest 分享图表，监控平台自己变成了被监控的对象：Cacti 未授权 RCE 拆解——从 LIMIT 注入到 poller_item 污染" loading="lazy" referrerpolicy="no-referrer">
+    <img class="paper-thumb__img" src="/../../images/20261230/2026123003-cover.png" alt="我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe" loading="lazy" referrerpolicy="no-referrer">
   
 </div>
 
           </span>
           <span class="related-card__body">
-            <strong class="related-card__title">开个 Guest 分享图表，监控平台自己变成了被监控的对象：Cacti 未授权 RCE 拆解——从 LIMIT 注入到 poller_item 污染</strong>
-            <em class="related-card__date">2026-11-30</em>
+            <strong class="related-card__title">我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe</strong>
+            <em class="related-card__date">2026-12-30</em>
           </span>
         </a>
       
-        <a class="related-card" href="/2026/11/30/20261130/2026113001/">
+        <a class="related-card" href="/2026/12/30/20261230/2026123002/">
           <span class="related-card__thumb">
             
 <div class="paper-thumb paper-thumb-0 paper-thumb--cover">
   
-    <img class="paper-thumb__img" src="/../../images/20261130/2026113001-cover.png" alt="没有一个单独算严重，串起来就是管理员会话：GeoServer 五连漏洞链拆解——从 WFS 报错泄露一路打到 JDBC 反序列化" loading="lazy" referrerpolicy="no-referrer">
+    <img class="paper-thumb__img" src="/../../images/20261230/2026123002-cover.png" alt="我没登录，只开了条匿名 svcctl 管道：Samba 的 8 KiB 堆泄露，读出了域控机器密码" loading="lazy" referrerpolicy="no-referrer">
   
 </div>
 
           </span>
           <span class="related-card__body">
-            <strong class="related-card__title">没有一个单独算严重，串起来就是管理员会话：GeoServer 五连漏洞链拆解——从 WFS 报错泄露一路打到 JDBC 反序列化</strong>
-            <em class="related-card__date">2026-11-30</em>
+            <strong class="related-card__title">我没登录，只开了条匿名 svcctl 管道：Samba 的 8 KiB 堆泄露，读出了域控机器密码</strong>
+            <em class="related-card__date">2026-12-30</em>
           </span>
         </a>
       
