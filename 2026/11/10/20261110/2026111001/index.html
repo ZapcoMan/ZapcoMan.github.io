@@ -34,7 +34,7 @@
 
 <link rel="icon" href="https://avatars.githubusercontent.com/u/66863012?s=400&amp;u=12653af0def352c0458bfcf15b96cfa21fcaf518&amp;v=4">
 
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"服务器没被打穿，管理员权限却自己长腿跑了：IMDS、角色信任策略与云上那条没有边界的权限链","name":"服务器没被打穿，管理员权限却自己长腿跑了：IMDS、角色信任策略与云上那条没有边界的权限链 | ZapcoMan's world","description":"本地环境里，拿到一台机器的 shell，你拿到的是这台机器。云上不一样：一台机器上往往躺着一份能操作整个账号的凭据，而且它是云厂商亲手发给你、定期自动轮换、看起来完全合法的。攻击者也用不着「偷」——按规定的接口问一句，它就给了。 传统渗透里我们习惯画网络边界：外网、DMZ、内网、核心区，一层层往里打。到了云上，这套图会骗人。两台网络完全不通的虚拟机，只要共用...","url":"http://example.com/2026/11/10/20261110/2026111001/","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"ZapcoMan's world","url":"http://example.com/"},"image":["http://example.com/images/20261110/2026111001-cover.png"],"mainEntityOfPage":"http://example.com/2026/11/10/20261110/2026111001/","datePublished":"2026-11-10T01:40:00.000Z","dateModified":"2026-11-10T12:07:02.183Z","author":{"@type":"Person","name":"ZapcoMan"},"publisher":{"@type":"Organization","name":"ZapcoMan's world"},"keywords":"SSRF, 最小权限, IAM, IMDS, 临时凭据, 权限提升, AssumeRole, CloudTrail"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"服务器没被打穿，管理员权限却自己长腿跑了：IMDS、角色信任策略与云上那条没有边界的权限链","name":"服务器没被打穿，管理员权限却自己长腿跑了：IMDS、角色信任策略与云上那条没有边界的权限链 | ZapcoMan's world","description":"本地环境里，拿到一台机器的 shell，你拿到的是这台机器。云上不一样：一台机器上往往躺着一份能操作整个账号的凭据，而且它是云厂商亲手发给你、定期自动轮换、看起来完全合法的。攻击者也用不着「偷」——按规定的接口问一句，它就给了。 传统渗透里我们习惯画网络边界：外网、DMZ、内网、核心区，一层层往里打。到了云上，这套图会骗人。两台网络完全不通的虚拟机，只要共用...","url":"http://example.com/2026/11/10/20261110/2026111001/","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"ZapcoMan's world","url":"http://example.com/"},"image":["http://example.com/images/20261110/2026111001-cover.png"],"mainEntityOfPage":"http://example.com/2026/11/10/20261110/2026111001/","datePublished":"2026-11-10T01:40:00.000Z","dateModified":"2026-11-10T12:07:02.183Z","author":{"@type":"Person","name":"ZapcoMan"},"publisher":{"@type":"Organization","name":"ZapcoMan's world"},"keywords":"SSRF, 最小权限, 权限提升, IAM, IMDS, 临时凭据, AssumeRole, CloudTrail"}</script>
 
 <script>
   (function () {
@@ -353,7 +353,7 @@
         
           
             <a class="site-info__item" href="/archives/">
-              <strong>195</strong>
+              <strong>197</strong>
               <span>文章</span>
             </a>
           
@@ -367,7 +367,7 @@
         
           
             <a class="site-info__item" href="/tags/">
-              <strong>664</strong>
+              <strong>669</strong>
               <span>标签</span>
             </a>
           
@@ -442,6 +442,20 @@
     <ul class="recent-list">
       
         <li>
+          <a class="recent-item" href="/2026/12/30/20261230/2026123005/">
+            <strong>社工开盒的黑思路：从一条 QQ 线索到全身份落地的手工链路与黑产原料</strong>
+            <em>2026-12-30</em>
+          </a>
+        </li>
+      
+        <li>
+          <a class="recent-item" href="/2026/12/30/20261230/2026123004/">
+            <strong>我只从一张公开合照出发：开盒产业链的五道工序、九个技术误传，与「关联键」为什么比隐私设置更致命</strong>
+            <em>2026-12-30</em>
+          </a>
+        </li>
+      
+        <li>
           <a class="recent-item" href="/2026/12/30/20261230/2026123003/">
             <strong>我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe</strong>
             <em>2026-12-30</em>
@@ -459,20 +473,6 @@
           <a class="recent-item" href="/2026/12/30/20261230/2026123001/">
             <strong>内核把 /bin/su 的只读页递给了我：Dirty Wrap 绕一圈 kTLS 环，八年老洞换一个 root</strong>
             <em>2026-12-30</em>
-          </a>
-        </li>
-      
-        <li>
-          <a class="recent-item" href="/2026/11/30/20261130/2026113003/">
-            <strong>你的进程里住着别人的代码：Fragnesia、Node2Shell 与「组件到宿主」RCE 的通用套路——信任边界为什么总是画在库里</strong>
-            <em>2026-11-30</em>
-          </a>
-        </li>
-      
-        <li>
-          <a class="recent-item" href="/2026/11/30/20261130/2026113002/">
-            <strong>开个 Guest 分享图表，监控平台自己变成了被监控的对象：Cacti 未授权 RCE 拆解——从 LIMIT 注入到 poller_item 污染</strong>
-            <em>2026-11-30</em>
           </a>
         </li>
       
@@ -513,7 +513,7 @@
           
 <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-tag flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-tag"></use></svg>
 
-          <a class="meta-tag-link" href="/tags/SSRF/">#SSRF</a><a class="meta-tag-link" href="/tags/%E6%9C%80%E5%B0%8F%E6%9D%83%E9%99%90/">#最小权限</a><a class="meta-tag-link" href="/tags/IAM/">#IAM</a><a class="meta-tag-link" href="/tags/IMDS/">#IMDS</a><a class="meta-tag-link" href="/tags/%E4%B8%B4%E6%97%B6%E5%87%AD%E6%8D%AE/">#临时凭据</a><a class="meta-tag-link" href="/tags/%E6%9D%83%E9%99%90%E6%8F%90%E5%8D%87/">#权限提升</a><a class="meta-tag-link" href="/tags/AssumeRole/">#AssumeRole</a><a class="meta-tag-link" href="/tags/CloudTrail/">#CloudTrail</a>
+          <a class="meta-tag-link" href="/tags/SSRF/">#SSRF</a><a class="meta-tag-link" href="/tags/%E6%9C%80%E5%B0%8F%E6%9D%83%E9%99%90/">#最小权限</a><a class="meta-tag-link" href="/tags/%E6%9D%83%E9%99%90%E6%8F%90%E5%8D%87/">#权限提升</a><a class="meta-tag-link" href="/tags/IAM/">#IAM</a><a class="meta-tag-link" href="/tags/IMDS/">#IMDS</a><a class="meta-tag-link" href="/tags/%E4%B8%B4%E6%97%B6%E5%87%AD%E6%8D%AE/">#临时凭据</a><a class="meta-tag-link" href="/tags/AssumeRole/">#AssumeRole</a><a class="meta-tag-link" href="/tags/CloudTrail/">#CloudTrail</a>
         </span>
       
     </div>
@@ -1177,18 +1177,18 @@
           </span>
         </a>
       
-        <a class="related-card" href="/2026/12/30/20261230/2026123003/">
+        <a class="related-card" href="/2026/12/30/20261230/2026123005/">
           <span class="related-card__thumb">
             
 <div class="paper-thumb paper-thumb-0 paper-thumb--cover">
   
-    <img class="paper-thumb__img" src="/../../images/20261230/2026123003-cover.png" alt="我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe" loading="lazy" referrerpolicy="no-referrer">
+    <img class="paper-thumb__img" src="/../../images/20261230/2026123005-cover.png" alt="社工开盒的黑思路：从一条 QQ 线索到全身份落地的手工链路与黑产原料" loading="lazy" referrerpolicy="no-referrer">
   
 </div>
 
           </span>
           <span class="related-card__body">
-            <strong class="related-card__title">我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe</strong>
+            <strong class="related-card__title">社工开盒的黑思路：从一条 QQ 线索到全身份落地的手工链路与黑产原料</strong>
             <em class="related-card__date">2026-12-30</em>
           </span>
         </a>
