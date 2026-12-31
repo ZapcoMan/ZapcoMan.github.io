@@ -8,17 +8,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7f3e9">
 
-<title>我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe | ZapcoMan&#39;s world</title>
+<title>返回 500 也算打穿：弯引号 URL 被编进 VB 源码，NemesIIS 让 vbc.exe 先执行再抛错 | ZapcoMan&#39;s world</title>
 <meta name="description" content="2026 年 12 月 8 日，微软在月度补丁日修了一个 .NET Framework 的漏洞，编号 CVE-2026-142748，代号 NemesIIS，CVSS 9.8。它不碰内存：没有栈溢出，没有 UAF，没有堆喷射。它做的事只有一件——把 HTTP 请求里的路径写进一段生成出来的 VB.NET 源码，而这段源码会被 IIS 亲手交给 vbc.exe...">
 <meta property="og:type" content="article">
-<meta property="og:title" content="我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe | ZapcoMan&#39;s world">
+<meta property="og:title" content="返回 500 也算打穿：弯引号 URL 被编进 VB 源码，NemesIIS 让 vbc.exe 先执行再抛错 | ZapcoMan&#39;s world">
 <meta property="og:url" content="http://example.com/2026/12/30/20261230/2026123003/">
 <meta property="og:site_name" content="ZapcoMan&#39;s world">
 <meta property="og:description" content="2026 年 12 月 8 日，微软在月度补丁日修了一个 .NET Framework 的漏洞，编号 CVE-2026-142748，代号 NemesIIS，CVSS 9.8。它不碰内存：没有栈溢出，没有 UAF，没有堆喷射。它做的事只有一件——把 HTTP 请求里的路径写进一段生成出来的 VB.NET 源码，而这段源码会被 IIS 亲手交给 vbc.exe...">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="http://example.com/2026/12/30/images/20261230/2026123003-cover.png">
 <meta property="article:published_time" content="2026-12-30T04:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-30T13:13:41.101Z">
+<meta property="article:modified_time" content="2026-12-31T01:36:27.270Z">
 <meta property="article:author" content="ZapcoMan">
 <meta property="article:tag" content="ASP.NET">
 <meta property="article:tag" content="CVE-2026-142748">
@@ -34,7 +34,7 @@
 
 <link rel="icon" href="https://avatars.githubusercontent.com/u/66863012?s=400&amp;u=12653af0def352c0458bfcf15b96cfa21fcaf518&amp;v=4">
 
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe","name":"我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe | ZapcoMan's world","description":"2026 年 12 月 8 日，微软在月度补丁日修了一个 .NET Framework 的漏洞，编号 CVE-2026-142748，代号 NemesIIS，CVSS 9.8。它不碰内存：没有栈溢出，没有 UAF，没有堆喷射。它做的事只有一件——把 HTTP 请求里的路径写进一段生成出来的 VB.NET 源码，而这段源码会被 IIS 亲手交给 vbc.exe...","url":"http://example.com/2026/12/30/20261230/2026123003/","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"ZapcoMan's world","url":"http://example.com/"},"image":["http://example.com/images/20261230/2026123003-cover.png"],"mainEntityOfPage":"http://example.com/2026/12/30/20261230/2026123003/","datePublished":"2026-12-30T04:00:00.000Z","dateModified":"2026-12-30T13:13:41.101Z","author":{"@type":"Person","name":"ZapcoMan"},"publisher":{"@type":"Organization","name":"ZapcoMan's world"},"keywords":"威胁狩猎, NemesIIS, CVE-2026-142748, ASP.NET, IIS, 代码注入, vbc.exe, machineKey"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"返回 500 也算打穿：弯引号 URL 被编进 VB 源码，NemesIIS 让 vbc.exe 先执行再抛错","name":"返回 500 也算打穿：弯引号 URL 被编进 VB 源码，NemesIIS 让 vbc.exe 先执行再抛错 | ZapcoMan's world","description":"2026 年 12 月 8 日，微软在月度补丁日修了一个 .NET Framework 的漏洞，编号 CVE-2026-142748，代号 NemesIIS，CVSS 9.8。它不碰内存：没有栈溢出，没有 UAF，没有堆喷射。它做的事只有一件——把 HTTP 请求里的路径写进一段生成出来的 VB.NET 源码，而这段源码会被 IIS 亲手交给 vbc.exe...","url":"http://example.com/2026/12/30/20261230/2026123003/","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"ZapcoMan's world","url":"http://example.com/"},"image":["http://example.com/images/20261230/2026123003-cover.png"],"mainEntityOfPage":"http://example.com/2026/12/30/20261230/2026123003/","datePublished":"2026-12-30T04:00:00.000Z","dateModified":"2026-12-31T01:36:27.270Z","author":{"@type":"Person","name":"ZapcoMan"},"publisher":{"@type":"Organization","name":"ZapcoMan's world"},"keywords":"威胁狩猎, NemesIIS, CVE-2026-142748, ASP.NET, IIS, 代码注入, vbc.exe, machineKey"}</script>
 
 <script>
   (function () {
@@ -367,7 +367,7 @@
         
           
             <a class="site-info__item" href="/tags/">
-              <strong>669</strong>
+              <strong>672</strong>
               <span>标签</span>
             </a>
           
@@ -450,14 +450,14 @@
       
         <li>
           <a class="recent-item" href="/2026/12/30/20261230/2026123004/">
-            <strong>我只从一张公开合照出发：开盒产业链的五道工序、九个技术误传，与「关联键」为什么比隐私设置更致命</strong>
+            <strong>我只算一笔账：开盒链路里哪些招式零漏洞就能跑通、哪些必然失效，以及攻击者为什么总在第七步翻车</strong>
             <em>2026-12-30</em>
           </a>
         </li>
       
         <li>
           <a class="recent-item" href="/2026/12/30/20261230/2026123002/">
-            <strong>我没登录，只开了条匿名 svcctl 管道：Samba 的 8 KiB 堆泄露，读出了域控机器密码</strong>
+            <strong>我清零了缓冲区，处理函数却把指针换掉了：Samba svcctl 匿名 8 KiB 堆泄露，读出域控机器密码</strong>
             <em>2026-12-30</em>
           </a>
         </li>
@@ -503,7 +503,7 @@
         网络安全
       </a>
     
-    <h1>我没登录，只发了条带弯引号的 GET：NemesIIS 把 URL 拼进 VB 源码，让 IIS 调 vbc.exe</h1>
+    <h1>返回 500 也算打穿：弯引号 URL 被编进 VB 源码，NemesIIS 让 vbc.exe 先执行再抛错</h1>
     <div class="meta-line meta-line--article">
       <span class="meta-date">
 <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-calendar"></use></svg>
@@ -1270,13 +1270,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-arrow-left"></use></svg>
 
         <span class="action-label">上一篇</span>
-        <span class="action-title">我只从一张公开合照出发：开盒产业链的五道工序、九个技术误传，与「关联键」为什么比隐私设置更致命</span>
+        <span class="action-title">我只算一笔账：开盒链路里哪些招式零漏洞就能跑通、哪些必然失效，以及攻击者为什么总在第七步翻车</span>
       </a>
     
     
       <a class="article-action article-action--next" href="/2026/12/30/20261230/2026123002/">
         <span class="action-label">下一篇</span>
-        <span class="action-title">我没登录，只开了条匿名 svcctl 管道：Samba 的 8 KiB 堆泄露，读出了域控机器密码</span>
+        <span class="action-title">我清零了缓冲区，处理函数却把指针换掉了：Samba svcctl 匿名 8 KiB 堆泄露，读出域控机器密码</span>
         
 <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="#flatpaper-icon-lucide-arrow-right"></use></svg>
 
